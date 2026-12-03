@@ -329,9 +329,10 @@ async function viewProject(id, wanted) {
       lastSig = sig;
       invalidate("requirements.json", "rounds.json", "port.ts", "proof.json", "proposal.json", "extraction.json");
       const statuses = STAGES.map((s) => stageStatus(s, data.steps));
-      if (!stage || first) {
+      // with no stage in the address, the page follows the run to wherever it needs you next
+      if (!wanted) {
         const i = statuses.findIndex((s) => s === "waiting" || s === "running" || s === "failed");
-        stage = stage || STAGES[i >= 0 ? i : statuses.lastIndexOf("done") >= 0 ? statuses.lastIndexOf("done") : 0].key;
+        stage = STAGES[i >= 0 ? i : statuses.lastIndexOf("done") >= 0 ? statuses.lastIndexOf("done") : 0].key;
       }
       await render();
     }
@@ -412,7 +413,7 @@ async function stageSummon(body, ctx) {
       edited.inputs = c.inputs.map((inp, i) => readRange(form, inp, i));
     } catch (err) { formError(form, err.message); return; }
     const btn = form.querySelector("button[type=submit]"); const label = btn.innerHTML; btn.disabled = true; btn.textContent = "Confirming…"; formError(form, "");
-    try { await api.confirm(ctx.id, edited, proposal.cells); ctx.refresh(); }
+    try { await api.confirm(ctx.id, edited, proposal.cells); go(`#/p/${ctx.id}`); }
     catch (err) { btn.disabled = false; btn.innerHTML = label; formError(form, err.message); }
   });
 }
@@ -510,7 +511,7 @@ async function stageConfess(body, ctx) {
   });
   body.querySelector("[data-lock]").addEventListener("click", async (e) => {
     const btn = e.currentTarget; const label = btn.innerHTML; btn.disabled = true; btn.textContent = "Locking…";
-    try { await api.edit(ctx.id, { op: "lockAll" }); await api.lock(ctx.id); ctx.refresh(); }
+    try { await api.edit(ctx.id, { op: "lockAll" }); await api.lock(ctx.id); go(`#/p/${ctx.id}`); }
     catch (err) { btn.disabled = false; btn.innerHTML = label; alertIn(list, err.message); }
   });
 }

@@ -6,12 +6,11 @@
  * A property is only kept if it holds on every golden trace of the original macro; a property the
  * original itself violates describes the model's belief, not the macro, and is dropped.
  */
-import vm from "node:vm";
 import ts from "typescript";
-import * as engine from "@seance/engine";
 import type { Contract, GoldenTrace, Requirement, RequirementProperty, Value } from "@seance/engine";
 import { extractFenced, type ModelClient } from "./model.js";
 import { checkPortSource, PortLoadError } from "./port.js";
+import { createRealm, decode, encode, exportedFunctions, message } from "./sandbox.js";
 import { HELPERS, SYSTEM, numbered, type SourceSlice } from "./prompts.js";
 
 export function propertiesPrompt(c: Contract, reqs: Requirement[], code: SourceSlice[]): string {
@@ -37,27 +36,25 @@ Return only the module in a \`\`\`ts block.`;
 export function loadProperties(code: string): Record<string, RequirementProperty> {
   checkPortSource(code);
   const js = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const module = { exports: {} as Record<string, unknown> };
-  const ctx = vm.createContext(
-    { module, exports: module.exports, require: (n: string) => (n === "@seance/engine" ? engine : undefined), Math, Number, String, Boolean, Array, Object, JSON },
-    { codeGeneration: { strings: false, wasm: false } },
-  );
+  const realm = createRealm();
+  let ids: string[];
   try {
-    new vm.Script(js).runInContext(ctx, { timeout: 1000 });
+    realm.load(js, "properties.js");
+    ids = exportedFunctions(realm, "module.exports.properties");
   } catch (e) {
-    throw new PortLoadError(`properties failed to load: ${e instanceof Error ? e.message : String(e)}`);
+    throw new PortLoadError(`properties failed to load: ${message(e)}`);
   }
-  const props = (module.exports as { properties?: Record<string, unknown> }).properties;
-  if (!props || typeof props !== "object") throw new PortLoadError("properties module does not export `properties`");
+  if (!ids.length) throw new PortLoadError("properties module does not export `properties`");
   const out: Record<string, RequirementProperty> = {};
-  for (const [id, fn] of Object.entries(props)) {
-    if (typeof fn !== "function") continue;
-    const call = new vm.Script("__p(__i, __o)");
+  const call = realm.compile("__call(module.exports.properties[__pid], [__dec(__i), __dec(__o)])");
+  for (const id of ids) {
     out[id] = (inputs, output) => {
-      ctx.__p = fn;
-      ctx.__i = inputs;
-      ctx.__o = output;
-      return call.runInContext(ctx, { timeout: 50 }) === true;
+      realm.setString("__pid", id);
+      realm.setString("__i", encode(inputs));
+      realm.setString("__o", encode(output));
+      const r = decode(call(50)) as { ok?: unknown; err?: string };
+      if (r.err !== undefined) throw new Error(r.err);
+      return r.ok === true;
     };
   }
   return out;

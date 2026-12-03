@@ -1,0 +1,47 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  typescript:
+    name: engine, pipeline, contract, infra
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Vendored runtime and sandbox bundle are up to date
+        run: |
+          pnpm --filter @seance/infra build:vendor
+          git diff --exit-code -- services/pipeline/src/vendor.generated.ts services/pipeline/src/sandbox-engine.generated.ts
+      - run: pnpm -r typecheck
+      - run: pnpm -r test
+      - name: The sample's living contract holds
+        run: pnpm --filter @seance/contract-action check
+  extractor:
+    name: extractor (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: services/extractor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install oletools==0.60.2 openpyxl==3.1.5 pytest && pip install --no-deps -e .
+      - run: python -m pytest -q

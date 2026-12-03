@@ -112,6 +112,10 @@ describe("platform infra (CDK)", () => {
       DistributionConfig: Match.objectLike({ DefaultRootObject: "index.html", DefaultCacheBehavior: Match.objectLike({ ViewerProtocolPolicy: "redirect-to-https" }) }),
     });
     dev.resourceCountIs("AWS::CloudFront::OriginAccessControl", 1);
+    const csp = JSON.stringify(dev.findResources("AWS::CloudFront::ResponseHeadersPolicy"));
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).not.toContain("script-src 'self' 'unsafe");
+    expect(csp).toContain("frame-ancestors 'none'");
     const api = Object.values(dev.findResources("AWS::ApiGatewayV2::Api"))[0]!;
     expect(api.Properties.CorsConfiguration.AllowOrigins).toHaveLength(2);
     expect(JSON.stringify(api.Properties.CorsConfiguration.AllowOrigins[1])).toContain("DomainName");

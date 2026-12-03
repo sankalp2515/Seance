@@ -1,12 +1,12 @@
 /**
  * Load a generated TypeScript port as an oracle candidate.
- * The code comes from a model, so it runs in a separate VM context that only sees the engine
- * helpers, with a time limit on load and on every call.
+ * The code comes from a model, so it runs in an isolated realm (sandbox.ts) that only sees the engine
+ * helpers, with a time limit on load and on every call. The keyword check below is a first filter,
+ * not the boundary: the realm is.
  */
-import vm from "node:vm";
 import ts from "typescript";
-import * as engine from "@seance/engine";
 import type { Candidate, Contract, Value } from "@seance/engine";
+import { createRealm, decode, encode, exportedFunctions, message } from "./sandbox.js";
 
 export class PortLoadError extends Error {
   constructor(message: string) {
@@ -47,46 +47,31 @@ export function loadPort(code: string, contract: Contract, opts: { callTimeoutMs
   const syntax = out.diagnostics?.filter((d) => d.category === ts.DiagnosticCategory.Error) ?? [];
   if (syntax.length) throw new PortLoadError(`does not compile: ${ts.flattenDiagnosticMessageText(syntax[0]!.messageText, " ")}`);
 
-  const module = { exports: {} as Record<string, unknown> };
-  const sandbox: Record<string, unknown> = {
-    module,
-    exports: module.exports,
-    require: (name: string) => {
-      if (name === "@seance/engine") return engine;
-      throw new PortLoadError(`imports "${name}"`);
-    },
-    Math,
-    Number,
-    String,
-    Boolean,
-    Array,
-    Object,
-    Error,
-    RangeError,
-    TypeError,
-    JSON,
-    isNaN,
-    isFinite,
-  };
-  const ctx = vm.createContext(sandbox, { codeGeneration: { strings: false, wasm: false } });
+  // model-written code runs in an isolated realm that never sees a host object (sandbox.ts)
+  const realm = createRealm();
   try {
-    new vm.Script(out.outputText, { filename: `${contract.entry.procedure}.port.js` }).runInContext(ctx, { timeout: 1000 });
+    realm.load(out.outputText, `${contract.entry.procedure}.port.js`);
   } catch (e) {
-    throw new PortLoadError(`failed while loading: ${e instanceof Error ? e.message : String(e)}`);
+    throw new PortLoadError(`failed while loading: ${message(e)}`);
   }
-  const exports = (module.exports as Record<string, unknown>) ?? {};
-  const key = Object.keys(exports).find((k) => k.toLowerCase() === contract.entry.procedure.toLowerCase());
-  const fn = key ? exports[key] : undefined;
-  if (typeof fn !== "function") throw new PortLoadError(`does not export a function named ${contract.entry.procedure}`);
+  let names: string[];
+  try {
+    names = exportedFunctions(realm);
+  } catch (e) {
+    throw new PortLoadError(`failed while reading its exports: ${message(e)}`);
+  }
+  const key = names.find((k) => k.toLowerCase() === contract.entry.procedure.toLowerCase());
+  if (!key) throw new PortLoadError(`does not export a function named ${contract.entry.procedure}`);
 
-  ctx.__fn = fn;
-  const call = new vm.Script("__fn(...__args)");
+  realm.setString("__key", key);
+  const call = realm.compile("__call(module.exports[__key], __dec(__args))");
   const timeout = opts.callTimeoutMs ?? 100;
   const candidate: Candidate = (...args: Value[]) => {
-    ctx.__args = args;
-    const r = call.runInContext(ctx, { timeout });
-    if (Array.isArray(r)) return r as Value[];
-    return r as Value;
+    realm.setString("__args", encode(args));
+    const r = decode(call(timeout)) as { ok?: unknown; err?: string };
+    if (r.err !== undefined) throw new Error(r.err);
+    if (Array.isArray(r.ok)) return r.ok as Value[];
+    return r.ok as Value;
   };
-  return { candidate, fn: fn as (...a: Value[]) => unknown };
+  return { candidate, fn: candidate as (...a: Value[]) => unknown };
 }
