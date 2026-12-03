@@ -1,0 +1,8 @@
+{
+  "name": "order-pricing",
+  "contract": "contract.json",
+  "traces": "traces.json",
+  "module": "port/OrderTotal.ts",
+  "properties": "properties.ts",
+  "source": { "Pricing": "Pricing.bas" }
+}

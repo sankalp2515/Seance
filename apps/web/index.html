@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Séance: prove your Excel macro's replacement</title>
+<meta name="description" content="Séance reads an Excel VBA macro, writes down every rule it follows, ports it to TypeScript and proves the port gives the same answer on 1,000 runs of the original.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#f4f8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071d16" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Séance: your Excel macro, proven in TypeScript">
+<meta property="og:description" content="Every rule written down and cited. A TypeScript port. 1,000 runs of the original, matched.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<script>
+  // light by default; a saved choice wins
+  (function () { var t = null; try { t = localStorage.getItem("seance-theme"); } catch (e) {} document.documentElement.dataset.theme = t === "dark" ? "dark" : "light"; })();
+</script>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/landing.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav-bar">
+  <div class="wrap nav">
+    <a class="brand" href="./" aria-label="Séance home" data-mark>Séance</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#how">How it works</a><a href="#proof">Proof</a><a href="#contract">Contract</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-end">
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+        <svg class="moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="currentColor"/></svg>
+        <svg class="sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+      </button>
+      <a class="btn btn-quiet btn-small hide-sm" href="app/#/signin">Sign in</a>
+      <a class="btn btn-primary btn-small hide-sm" href="app/#/new">Summon a macro</a>
+      <button class="icon-btn menu-btn" type="button" data-menu aria-expanded="false" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============ hero ============ -->
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <pre class="code dim" aria-hidden="true" data-code></pre>
+  <pre class="code lit" aria-hidden="true" data-code></pre>
+  <div class="pool" aria-hidden="true"></div>
+  <p class="wordmark" aria-hidden="true">SÉANCE</p>
+  <canvas class="stream" aria-hidden="true"></canvas>
+
+  <div class="stage">
+    <div class="copy">
+      <h1 id="hero-title">Your Excel macro runs the numbers. Nobody alive knows how.</h1>
+      <p class="lede">Séance reads the VBA, writes down every rule it follows, ports it to TypeScript and proves the port gives the same answer on 1,000 runs of the original.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="app/#/new">Summon a macro
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <button class="btn btn-secondary" type="button" data-replay>Watch a séance</button>
+      </div>
+    </div>
+
+    <div class="instrument" data-instrument>
+      <div class="floor" aria-hidden="true"></div>
+      <svg class="dial" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c8c79"/><stop offset="0.18" stop-color="#24473b"/><stop offset="0.55" stop-color="#0d2a21"/><stop offset="1" stop-color="#041510"/></linearGradient>
+          <linearGradient id="bezelEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfeede" stop-opacity="0.75"/><stop offset="0.35" stop-color="#cfeede" stop-opacity="0.08"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/></linearGradient>
+          <radialGradient id="face" cx="0.5" cy="0.38" r="0.7"><stop offset="0" stop-color="#124434"/><stop offset="0.7" stop-color="#082319"/><stop offset="1" stop-color="#04140f"/></radialGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.02"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0.62" stop-color="#c6f36b" stop-opacity="0.32"/><stop offset="1" stop-color="#c6f36b" stop-opacity="0"/></radialGradient>
+          <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <circle class="halo" cx="200" cy="200" r="232" fill="url(#halo)"/>
+        <circle cx="200" cy="200" r="192" fill="url(#bezel)"/>
+        <circle cx="200" cy="200" r="191" fill="none" stroke="url(#bezelEdge)" stroke-width="2"/>
+        <circle cx="200" cy="200" r="174" fill="#03110c"/>
+        <circle cx="200" cy="200" r="170" fill="url(#face)"/>
+        <g data-ticks></g>
+        <circle cx="200" cy="200" r="150" fill="none" stroke="#174d38" stroke-width="10"/>
+        <circle data-arc cx="200" cy="200" r="150" fill="none" stroke="#c6f36b" stroke-width="10" stroke-linecap="round" stroke-dasharray="942.48" stroke-dashoffset="942.48" transform="rotate(-90 200 200)"/>
+        <g data-needle transform="rotate(0 200 200)">
+          <line x1="200" y1="36" x2="200" y2="66" stroke="#e9fbf2" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="200" cy="50" r="5.5" fill="#c6f36b" stroke="#04140f" stroke-width="2"/>
+        </g>
+        <path d="M58 178 A142 142 0 0 1 250 64 A190 150 0 0 0 58 178 Z" fill="url(#glass)"/>
+        <ellipse cx="148" cy="96" rx="52" ry="10" transform="rotate(-28 148 96)" fill="#fff" opacity="0.09" filter="url(#soft)"/>
+      </svg>
+      <div class="readout">
+        <div class="count" data-count>0</div>
+        <div class="of">/ 1,000 runs matched</div>
+        <div class="state" data-state role="status" aria-live="polite">Recording the original</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec l"><b>Pricing.bas</b>30 lines, 2 procedures<br>OrderTotal, lines 6 to 23</div>
+  <div class="spec r"><b>Round 1: 100% match</b>6 requirements, each cited<br>Original run in LibreOffice</div>
+  <div class="grain" aria-hidden="true"></div>
+</section>
+
+<!-- ============ the black box ============ -->
+<section class="section" id="problem" aria-labelledby="problem-title">
+  <div class="wrap box-grid">
+    <div>
+      <h2 id="problem-title">The macro still runs. The person who wrote it does not work here.</h2>
+      <p class="lede" style="margin-top:20px">It prices orders, books accruals or builds the forecast. It works, so nobody touches it, and every rewrite is a guess about what it really does. Take our sample:</p>
+      <dl class="facts">
+        <div><dt>File</dt><dd>Pricing.bas, 30 lines, 2 procedures</dd></div>
+        <div><dt>Rules</dt><dd>Three tier discounts, a volume bonus, a 15% cap, two tax regions</dd></div>
+        <div><dt>Spec</dt><dd>None. The rules live only in the code.</dd></div>
+        <div><dt>Tests</dt><dd>None. VBA's rounding is not the rounding most languages use.</dd></div>
+      </dl>
+    </div>
+    <div class="window" role="img" aria-label="The sample VBA module Pricing.bas">
+      <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span><span>Pricing.bas</span><span class="grow"></span><span>VBA</span></div>
+      <div class="code-block" data-vba-full></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ how it works ============ -->
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="how-title">Five steps from a file nobody understands to code you can prove</h2>
+      <p class="lede">Each step is a real screen from Séance, showing the sample project. Two of them wait for you: nothing is ported until you confirm what goes in and lock what it must do.</p>
+    </div>
+    <div class="how">
+      <div class="steps" role="tablist" aria-label="Steps of a séance" data-steps>
+        <button class="step" role="tab" id="t-summon" aria-controls="p-how" aria-selected="true" data-step="summon"><span class="n">1</span><b>Summon</b><span class="d">Upload the workbook. Every module comes out, and anything that can't be ported is flagged first.</span></button>
+        <button class="step" role="tab" id="t-confess" aria-controls="p-how" aria-selected="false" tabindex="-1" data-step="confess"><span class="n">2</span><b>Confess</b><span class="d">Every rule the code follows, written down and linked to its lines. You edit and lock them.</span></button>
+        <button class="step" role="tab" id="t-resurrect" aria-controls="p-how" aria-selected="false" tabindex="-1" data-step="resurrect"><span class="n">3</span><b>Resurrect</b><span class="d">A TypeScript port, rewritten from the mismatches until it matches.</span></button>
+        <button class="step" role="tab" id="t-prove" aria-controls="p-how" aria-selected="false" tabindex="-1" data-step="prove"><span class="n">4</span><b>Prove</b><span class="d">The original runs 1,000 times in LibreOffice. The port has to give every answer back.</span></button>
+        <button class="step" role="tab" id="t-contract" aria-controls="p-how" aria-selected="false" tabindex="-1" data-step="contract"><span class="n">5</span><b>Contract</b><span class="d">Export a repository that re-runs the proof on every change.</span></button>
+      </div>
+      <div class="panel-wrap" id="p-how" role="tabpanel" aria-labelledby="t-summon" data-panel></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ the proof ============ -->
+<section class="section band" id="proof" aria-labelledby="proof-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="proof-title">You don't have to trust the port. You can read the runs.</h2>
+    </div>
+    <div class="score">
+      <div class="num" aria-label="1,000 of 1,000">1,000<span>/</span>1,000</div>
+      <p>recorded runs where the TypeScript port gave exactly the answer the original VBA gave, rounding included.</p>
+    </div>
+    <div class="experiment">
+      <div class="window" aria-label="The TypeScript port of OrderTotal">
+        <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span><span>src/OrderTotal.ts</span><span class="grow"></span>
+          <button class="btn btn-secondary btn-small toggle-line" type="button" data-break aria-pressed="false">Delete the cap line</button></div>
+        <div class="code-block" data-port></div>
+      </div>
+      <div class="result" data-result aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ living contract ============ -->
+<section class="section" id="contract" aria-labelledby="contract-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="contract-title">It stays proven after the migration</h2>
+      <p class="lede">The export is an ordinary repository. Its contract runs on every pull request and every save in Kiro, so the next person, or the next AI agent, can't quietly change the numbers.</p>
+    </div>
+    <div class="three">
+      <div class="card">
+        <h3>A failing check names the rule</h3>
+        <p class="small">The GitHub check runs the 1,000 recorded inputs against the change and comments on the pull request.</p>
+        <div class="window">
+          <div class="check" style="margin:0;border:0;border-radius:0">
+            <div class="check-head"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#ff7a59"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="#071d16" stroke-width="1.6" stroke-linecap="round"/></svg>seance-contract</div>
+            <div class="check-body">153/1000 inputs differ<br>breaks <span class="ok">REQ-4</span><br>qty 220, unitPrice 0.58,<br>tier "C", region "IN"<br>original <span class="ok">108.46</span><br>new <span class="bad">105.91</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Kiro checks it as you type</h3>
+        <p class="small">A hook in the exported repo re-runs the contract when a file in <code>src/</code> is saved, before anything is committed.</p>
+        <div class="window"><div class="repo">.kiro/hooks/seance-contract.json
+{
+  "trigger": "PostFileSave",
+  "matcher": "src/.*\\.ts$",
+  "action": {
+    "type": "command",
+    "command": "npm run contract"
+  }
+}</div></div>
+      </div>
+      <div class="card">
+        <h3>Nothing to install from us</h3>
+        <p class="small">The proof engine travels inside the repository, so a clean <code>npm install</code> is enough to run it.</p>
+        <div class="window"><div class="repo">order-total/
+  src/OrderTotal.ts      <i>the port</i>
+  seance/traces.json     <i>1,000 runs</i>
+  seance/contract.json
+  seance/properties.ts   <i>one per rule</i>
+  .kiro/specs/order-total/
+  .kiro/hooks/
+  .github/workflows/
+  test/contract.test.ts</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ comparison ============ -->
+<section class="section" id="compare" aria-labelledby="compare-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="compare-title">Three ways out of a macro, side by side</h2>
+      <p class="lede">Converting the code is the easy part. Knowing the new code does the same thing is the job.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="compare">
+        <thead><tr><th scope="col"><span class="sr-only">What you get</span></th><th scope="col">Code converters</th><th scope="col">Asking a chatbot</th><th scope="col" class="us">Séance</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Turns VBA into modern code</th><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td class="us"><span class="yes">Yes, TypeScript</span></td></tr>
+          <tr><th scope="row">Writes down what the code does</th><td><span class="no">No</span></td><td><span class="part">A summary, without line references</span></td><td class="us"><span class="yes">Every rule, citing its lines</span></td></tr>
+          <tr><th scope="row">Runs the original to record real answers</th><td><span class="no">No</span></td><td><span class="no">No</span></td><td class="us"><span class="yes">1,000 runs in LibreOffice</span></td></tr>
+          <tr><th scope="row">Proves the new code gives the same answers</th><td><span class="no">No</span></td><td><span class="no">No</span></td><td class="us"><span class="yes">Every recorded run compared</span></td></tr>
+          <tr><th scope="row">Shows exactly where it differs</th><td><span class="no">No</span></td><td><span class="no">No</span></td><td class="us"><span class="yes">The input, both answers, the rule</span></td></tr>
+          <tr><th scope="row">Keeps checking after later edits</th><td><span class="no">No</span></td><td><span class="no">No</span></td><td class="us"><span class="yes">GitHub check and Kiro hook</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ limits and safety ============ -->
+<section class="section" id="limits" aria-labelledby="limits-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="limits-title">What Séance won't port, and where your file goes</h2>
+      <p class="lede">You see both before anything runs.</p>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>Flagged in the coverage report</h3>
+        <ul class="list flag" data-icons="flag">
+          <li>UserForms and ActiveX controls</li>
+          <li>Workbook and worksheet event handlers</li>
+          <li>File access: Open, Kill, Dir, FileSystemObject</li>
+          <li>Network and COM: CreateObject, Declare</li>
+          <li>Shell and SendKeys</li>
+          <li>Any procedure that calls one of the above</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Your workbook</h3>
+        <ul class="list" data-icons="ok">
+          <li>Uploads are deleted after 24 hours.</li>
+          <li>The original macro runs in a sandbox with no internet access.</li>
+          <li>The AI reads the VBA code. Test inputs are generated, never taken from your sheets.</li>
+          <li>Each account sees only its own projects, and you can delete a project with everything in it.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ pricing ============ -->
+<section class="section" id="pricing" aria-labelledby="pricing-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="pricing-title">Free while Séance is in beta</h2>
+    </div>
+    <div class="price-grid">
+      <div class="card plan">
+        <span class="chip ok tag">Beta</span>
+        <div class="amount">$0<small>during the beta</small></div>
+        <ul class="list" data-icons="ok">
+          <li>20 pipeline runs a day, 10 uploads an hour</li>
+          <li>1,000 recorded runs of the original per proof</li>
+          <li>.xlsm, .xls and .bas files up to 20 MB</li>
+          <li>Zip export, or a push to a new GitHub repository</li>
+        </ul>
+        <div class="actions" style="margin-top:4px"><a class="btn btn-primary" href="app/#/signup">Create a free account</a></div>
+      </div>
+      <div class="card plan next">
+        <h3>Teams, after the beta</h3>
+        <p class="lede">Shared projects, longer retention and runs on your own infrastructure. Pricing will be published before the beta ends, and beta projects keep working.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ faq ============ -->
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="wrap faq">
+    <div><h2 id="faq-title">Questions people ask first</h2></div>
+    <div>
+      <details><summary>Do I need Excel?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+        <div>No. The original macro runs in LibreOffice with VBA compatibility switched on, inside a sandbox. The differences we know of between LibreOffice and Excel are written down in the project, and the helpers Séance uses for rounding and conversion were checked against thousands of recorded LibreOffice results.</div></details>
+      <details><summary>What happens if the port can't match?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+        <div>Séance rewrites the port from the mismatches, up to five rounds. If it still differs, you get the best version together with every input where it differs and the rule each difference breaks. It never calls a port equivalent when a recorded run differs, or with fewer than 100 runs.</div></details>
+      <details><summary>Which files can I upload?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+        <div>Macro-enabled workbooks (.xlsm), older .xls files and exported modules (.bas), up to 20 MB. For an .xlsb workbook, save a copy as .xlsm in Excel first.</div></details>
+      <details><summary>Can I change the requirements it writes?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+        <div>Yes. You can edit, add and delete them. Each one must cite lines that exist in the code, and nothing is ported until you lock them.</div></details>
+      <details><summary>Why TypeScript?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+        <div>It runs in a browser, on a server and in a serverless function, and it is typed. The proof engine is TypeScript too, so the same check runs in Séance, in your CI and inside Kiro.</div></details>
+      <details><summary>Which AI does the writing?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+        <div>Gemini on Google Cloud's Vertex AI writes the requirements and the port. It never decides whether its own work is right: citations are checked against the source, and the port is checked against the recorded runs.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ close ============ -->
+<section class="section close" aria-labelledby="close-title">
+  <div class="wrap">
+    <h2 id="close-title">Bring one macro. Leave with a proof.</h2>
+    <p class="lede">Run the sample first if you want to watch a séance before you trust one.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="app/#/new">Summon a macro
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn btn-secondary" href="app/#/sample">Run the sample</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="./" data-mark>Séance</a>
+        <p class="small" style="margin-top:14px;max-width:32ch">Old Excel macros, written down, ported and proven. Built for Kiroween 2026 with Kiro.</p>
+      </div>
+      <div><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#proof">Proof</a></li><li><a href="#contract">Living contract</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
+      <div><h3>Trust</h3><ul><li><a href="#limits">What it won't port</a></li><li><a href="#limits">Your workbook</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h3>Account</h3><ul><li><a href="app/#/signin">Sign in</a></li><li><a href="app/#/signup">Create an account</a></li><li><a href="app/#/sample">Run the sample</a></li></ul></div>
+    </div>
+    <div class="big-word" aria-hidden="true">Séance</div>
+    <div class="legal"><span>MIT licensed.</span><span>The original runs in LibreOffice. Excel is a trademark of Microsoft.</span></div>
+  </div>
+</footer>
+
+<script type="module">
+  import { initChrome, MARK } from "./assets/js/site.js";
+  import { initHero } from "./assets/js/hero.js";
+  import { initLanding } from "./assets/js/landing.js";
+  document.querySelectorAll("[data-mark]").forEach((a) => a.insertAdjacentHTML("afterbegin", MARK));
+  initChrome();
+  initHero();
+  initLanding();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "@seance/contract-action",
+  "version": "0.1.0",
+  "private": true,
+  "description": "seance-contract: re-run the Séance proof on every change and name the requirement a change breaks.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check": "vite-node src/cli.ts --",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@seance/engine": "workspace:*",
+    "@seance/pipeline": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.7.2",
+    "vite-node": "2.1.8",
+    "vitest": "2.1.8"
+  }
+}

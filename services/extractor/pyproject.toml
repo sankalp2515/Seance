@@ -1,0 +1,12 @@
+[project]
+name = "seance-extractor"
+version = "0.1.0"
+description = "Extract VBA modules, procedures, workbook structure and a coverage scan from Excel files."
+requires-python = ">=3.12"
+dependencies = ["oletools>=0.60", "openpyxl>=3.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

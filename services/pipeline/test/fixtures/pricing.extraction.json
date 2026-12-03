@@ -1,0 +1,93 @@
+{
+  "schema": "seance.extraction/v1",
+  "file": {
+    "name": "Pricing.bas",
+    "type": "bas",
+    "bytes": 997
+  },
+  "modules": [
+    {
+      "name": "Pricing",
+      "type": "standard",
+      "source": "Attribute VB_Name = \"Pricing\"\nOption VBASupport 1\nOption Explicit\n\n' Legacy order pricing: tiered discount, capped, plus regional tax.\nFunction OrderTotal(qty As Long, unitPrice As Double, tier As String, region As String) As Double\n    Dim subtotal As Double, disc As Double, tax As Double\n    subtotal = qty * unitPrice\n    Select Case tier\n        Case \"A\": disc = 0.05\n        Case \"B\": disc = 0.1\n        Case \"C\": disc = 0.12\n        Case Else: disc = 0\n    End Select\n    If qty >= 100 Then disc = disc + 0.05\n    If disc > 0.15 Then disc = 0.15\n    Select Case region\n        Case \"EU\": tax = 0.2\n        Case \"US\": tax = 0.07\n        Case Else: tax = 0\n    End Select\n    OrderTotal = Round(subtotal * (1 - disc) * (1 + tax), 2)\nEnd Function\n\nSub RecalcSheet()\n    Dim ws As Worksheet\n    Set ws = ThisWorkbook.Worksheets(1)\n    ws.Range(\"E2\").Value = OrderTotal(ws.Range(\"A2\").Value, ws.Range(\"B2\").Value, ws.Range(\"C2\").Value, ws.Range(\"D2\").Value)\nEnd Sub\n",
+      "lines": 29
+    }
+  ],
+  "procedures": [
+    {
+      "module": "Pricing",
+      "name": "OrderTotal",
+      "kind": "function",
+      "scope": "public",
+      "params": [
+        {
+          "name": "qty",
+          "type": "Long",
+          "optional": false,
+          "by_val": false,
+          "is_array": false,
+          "default": null
+        },
+        {
+          "name": "unitPrice",
+          "type": "Double",
+          "optional": false,
+          "by_val": false,
+          "is_array": false,
+          "default": null
+        },
+        {
+          "name": "tier",
+          "type": "String",
+          "optional": false,
+          "by_val": false,
+          "is_array": false,
+          "default": null
+        },
+        {
+          "name": "region",
+          "type": "String",
+          "optional": false,
+          "by_val": false,
+          "is_array": false,
+          "default": null
+        }
+      ],
+      "returns": "Double",
+      "start_line": 6,
+      "end_line": 23,
+      "flags": [],
+      "portable": true,
+      "citation": "Pricing:6-23"
+    },
+    {
+      "module": "Pricing",
+      "name": "RecalcSheet",
+      "kind": "sub",
+      "scope": "public",
+      "params": [],
+      "returns": null,
+      "start_line": 25,
+      "end_line": 29,
+      "flags": [],
+      "portable": true,
+      "citation": "Pricing:25-29"
+    }
+  ],
+  "coverage": {
+    "procedures": 2,
+    "portable": 2,
+    "flagged": 0,
+    "portableNames": [
+      "Pricing.OrderTotal",
+      "Pricing.RecalcSheet"
+    ],
+    "flaggedNames": {}
+  },
+  "workbook": {
+    "available": false,
+    "reason": "A .bas file has no workbook.",
+    "sheets": [],
+    "namedRanges": []
+  }
+}

@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Séance — hero prototype</title>
+<meta name="description" content="Séance reads an Excel VBA macro, writes down every rule it follows, ports it to TypeScript and proves the port matches the original on 1,000 recorded runs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<script>
+  // theme before paint: saved choice, else the OS preference
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("seance-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+/* ---------- tokens: Midnight Emerald (60 / 30 / 10) ---------- */
+:root {
+  --ground: #071d16;        /* 60 */
+  --surface: #0e3b2e;       /* 30 */
+  --line: #174d38;
+  --second: #2e7d5b;
+  --accent: #5ebe97;        /* emerald accent: links, track */
+  --proof: #c6f36b;         /* the loud 10%: proven moments only */
+  --on-proof: #0b2a1f;
+  --text: #d6f7e8;
+  --muted: #8db8a6;
+  --mismatch: #ff7a59;
+  --wordmark: #0c3226;
+  --code-dim: rgba(214, 247, 232, 0.05);
+  --code-lit: rgba(214, 247, 232, 0.62);
+  --pool: rgba(198, 243, 107, 0.10);
+  --shadow: rgba(0, 0, 0, 0.55);
+  --grain: 0.07;
+  --font-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gutter: max(24px, env(safe-area-inset-left, 0px));
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --ground: #f4f8f5;
+  --surface: #ffffff;
+  --line: #dce8e1;
+  --second: #2e7d5b;
+  --accent: #1f7a55;
+  --proof: #c6f36b;
+  --on-proof: #0b2a1f;
+  --text: #0b2a1f;
+  --muted: #4a6a5c;
+  --mismatch: #c2410c;
+  --wordmark: #e3ede7;
+  --code-dim: rgba(11, 42, 31, 0.05);
+  --code-lit: rgba(11, 42, 31, 0.58);
+  --pool: rgba(31, 122, 85, 0.10);
+  --shadow: rgba(11, 42, 31, 0.28);
+  --grain: 0.05;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body {
+  background: var(--ground);
+  color: var(--text);
+  font: 400 18px/1.6 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out);
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--proof); outline-offset: 3px; border-radius: 6px; }
+
+.skip { position: absolute; left: 12px; top: -48px; padding: 8px 14px; background: var(--proof); color: var(--on-proof); border-radius: 8px; z-index: 50; text-decoration: none; font-weight: 600; }
+.skip:focus { top: 12px; }
+
+/* ---------- nav ---------- */
+.nav {
+  position: relative; z-index: 10;
+  display: flex; align-items: center; gap: 32px;
+  max-width: 1360px; margin: 0 auto;
+  padding: 20px var(--gutter);
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 20px/1 var(--font-display); letter-spacing: -0.01em; }
+.brand svg { width: 26px; height: 26px; }
+.links { display: flex; gap: 28px; margin-left: 24px; }
+.links a { text-decoration: none; color: var(--muted); font-size: 15px; font-weight: 500; transition: color 160ms var(--ease-out); }
+.links a:hover { color: var(--text); }
+.nav-end { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.toggle {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer;
+  transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.toggle:hover { border-color: var(--accent); }
+.toggle:active { transform: scale(0.96); }
+.toggle .sun { display: none; }
+:root[data-theme="light"] .toggle .sun { display: block; }
+:root[data-theme="light"] .toggle .moon { display: none; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 48px; padding: 0 22px; border-radius: 12px;
+  font: 600 16px/1 var(--font-ui); text-decoration: none; cursor: pointer; border: 0;
+  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--proof); color: var(--on-proof); box-shadow: 0 0 0 0 rgba(198, 243, 107, 0); }
+.btn-primary:hover { box-shadow: 0 8px 28px -8px rgba(198, 243, 107, 0.55); transform: translateY(-1px); }
+.btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.btn-secondary:hover { border-color: var(--accent); }
+.btn-small { height: 40px; padding: 0 16px; font-size: 15px; }
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative; isolation: isolate;
+  min-height: max(760px, 100svh);
+  margin-top: -80px; padding-top: 80px;
+  overflow: clip;
+}
+/* the macro's own code, everywhere behind the scene; the cursor is the candle */
+.code { position: absolute; inset: 0; z-index: -3; padding: 88px var(--gutter) 0 max(44%, calc(50% - 40px)); font: 400 15px/1.9 var(--font-mono); white-space: pre; overflow: hidden; pointer-events: none; user-select: none; }
+/* the code lives on the instrument's side; the headline always sits on a clean ground */
+.code {
+  -webkit-mask-image: linear-gradient(to right, transparent 0 44%, #000 54%);
+          mask-image: linear-gradient(to right, transparent 0 44%, #000 54%);
+}
+.code.dim { color: var(--code-dim); }
+.code.lit {
+  color: var(--code-lit);
+  -webkit-mask-image: radial-gradient(circle var(--r, 260px) at var(--x, 70%) var(--y, 55%), #000 0%, rgba(0,0,0,0.55) 45%, transparent 75%), linear-gradient(to right, transparent 0 44%, #000 54%);
+  -webkit-mask-composite: source-in;
+          mask-image: radial-gradient(circle var(--r, 260px) at var(--x, 70%) var(--y, 55%), #000 0%, rgba(0,0,0,0.55) 45%, transparent 75%), linear-gradient(to right, transparent 0 44%, #000 54%);
+          mask-composite: intersect;
+}
+.pool { position: absolute; inset: 0; z-index: -3; pointer-events: none; background: radial-gradient(circle calc(var(--r, 260px) * 1.6) at var(--x, 70%) var(--y, 55%), var(--pool), transparent 70%); }
+
+/* monumental wordmark, edge to edge */
+.wordmark {
+  position: absolute; z-index: -2; left: 0; right: 0; bottom: 4vh;
+  margin: 0; text-align: center; pointer-events: none; user-select: none;
+  font: 800 20vw/0.8 var(--font-display); letter-spacing: -0.05em; white-space: nowrap;
+  color: var(--wordmark);
+}
+
+.stage {
+  position: relative; max-width: 1360px; margin: 0 auto;
+  padding: clamp(40px, 7vh, 88px) var(--gutter) 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start;
+  min-height: calc(max(760px, 100svh) - 80px);
+}
+.copy { max-width: 600px; padding-top: 12px; }
+h1 {
+  margin: 0; font: 700 clamp(44px, 5vw, 72px)/1.04 var(--font-display); letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.lede { margin: 24px 0 0; max-width: 34em; color: var(--muted); font-size: 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+
+/* the instrument */
+.instrument {
+  position: relative; justify-self: center; align-self: center;
+  width: min(500px, 40vw); aspect-ratio: 1; margin-top: 8px;
+}
+.instrument svg.dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.instrument .floor {
+  position: absolute; left: 12%; right: 12%; bottom: -9%; height: 12%;
+  background: radial-gradient(closest-side, var(--shadow), transparent);
+  filter: blur(6px); z-index: -1;
+}
+.readout {
+  position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none;
+}
+.readout .count { font: 500 clamp(44px, 4.4vw, 64px)/1 var(--font-mono); letter-spacing: -0.04em; color: #e9fbf2; font-variant-numeric: tabular-nums; }
+.readout .of { margin-top: 8px; font: 400 14px/1.3 var(--font-mono); color: #9cc8b5; }
+.readout .state { margin-top: 14px; font: 600 13px/1 var(--font-ui); color: #9cc8b5; opacity: 0.9; transition: color 200ms var(--ease-out); }
+.instrument.locked .readout .state { color: var(--proof); }
+.instrument.locked svg.dial { animation: lock 360ms var(--ease-out); }
+@keyframes lock { 0% { transform: scale(1); } 40% { transform: scale(1.018); } 100% { transform: scale(1); } }
+.halo { transition: opacity 500ms var(--ease-out); opacity: 0; }
+.instrument.locked .halo { opacity: 1; }
+
+canvas.stream { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+/* spec corners: what this sample really is */
+.spec { position: absolute; z-index: 1; font: 400 13px/1.5 var(--font-mono); color: var(--muted); }
+.spec b { display: block; color: var(--text); font-weight: 500; }
+.spec.l { left: var(--gutter); bottom: 32px; }
+.spec.r { right: var(--gutter); bottom: 32px; text-align: right; }
+.inner { position: relative; max-width: 1360px; margin: 0 auto; height: 100%; }
+
+/* grain over everything, very fine */
+.grain { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: var(--grain); mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 900px) {
+  .links { display: none; }
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .instrument { width: min(380px, 82vw); margin: 8px auto 120px; }
+  .wordmark { bottom: 96px; font-size: 30vw; }
+  .spec { display: none; }
+  .nav .btn-small { display: none; }
+  /* one column: the code sits only behind the instrument, never behind the words */
+  .code { padding: 0 var(--gutter); top: 66%; }
+  .code, .code.lit {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body, .btn, .toggle, .links a, .halo, .readout .state { transition: none; }
+  .instrument.locked svg.dial { animation: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="brand" href="#" aria-label="Séance home">
+    <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="13" cy="13" r="11" fill="none" stroke="var(--proof)" stroke-width="2.2" stroke-dasharray="69.1" stroke-dashoffset="0" transform="rotate(-90 13 13)" stroke-linecap="round" opacity="0.95"/><line x1="13" y1="1" x2="13" y2="6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    Séance
+  </a>
+  <nav class="links" aria-label="Primary">
+    <a href="#how">How it works</a><a href="#proof">Proof</a><a href="#pricing">Pricing</a><a href="#docs">Docs</a>
+  </nav>
+  <div class="nav-end">
+    <button class="toggle" type="button" aria-label="Switch to light theme" data-toggle>
+      <svg class="moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="currentColor"/></svg>
+      <svg class="sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+    </button>
+    <a class="btn btn-primary btn-small" href="#summon">Summon a macro</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <pre class="code dim" aria-hidden="true" data-code></pre>
+  <pre class="code lit" aria-hidden="true" data-code></pre>
+  <div class="pool" aria-hidden="true"></div>
+  <p class="wordmark" aria-hidden="true">SÉANCE</p>
+  <canvas class="stream" aria-hidden="true"></canvas>
+
+  <div class="stage">
+    <div class="copy">
+      <h1 id="hero-title">Your Excel macro runs the numbers. Nobody alive knows how.</h1>
+      <p class="lede">Séance reads the VBA, writes down every rule it follows, ports it to TypeScript and proves the port gives the same answer on 1,000 runs of the original.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#summon">Summon a macro
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <button class="btn btn-secondary" type="button" data-replay>Watch a séance</button>
+      </div>
+    </div>
+
+    <div class="instrument" data-instrument>
+      <div class="floor" aria-hidden="true"></div>
+      <svg class="dial" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5c8c79"/><stop offset="0.18" stop-color="#24473b"/>
+            <stop offset="0.55" stop-color="#0d2a21"/><stop offset="1" stop-color="#041510"/>
+          </linearGradient>
+          <linearGradient id="bezelEdge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#cfeede" stop-opacity="0.75"/><stop offset="0.35" stop-color="#cfeede" stop-opacity="0.08"/>
+            <stop offset="1" stop-color="#000" stop-opacity="0.4"/>
+          </linearGradient>
+          <radialGradient id="face" cx="0.5" cy="0.38" r="0.7">
+            <stop offset="0" stop-color="#124434"/><stop offset="0.7" stop-color="#082319"/><stop offset="1" stop-color="#04140f"/>
+          </radialGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="0.6" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity="0.16"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.02"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0.62" stop-color="#c6f36b" stop-opacity="0.32"/><stop offset="1" stop-color="#c6f36b" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <circle class="halo" cx="200" cy="200" r="232" fill="url(#halo)"/>
+        <circle cx="200" cy="200" r="192" fill="url(#bezel)"/>
+        <circle cx="200" cy="200" r="191" fill="none" stroke="url(#bezelEdge)" stroke-width="2"/>
+        <circle cx="200" cy="200" r="174" fill="#03110c"/>
+        <circle cx="200" cy="200" r="170" fill="url(#face)"/>
+        <g data-ticks></g>
+        <circle cx="200" cy="200" r="150" fill="none" stroke="#174d38" stroke-width="10"/>
+        <circle data-arc cx="200" cy="200" r="150" fill="none" stroke="#c6f36b" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="942.48" stroke-dashoffset="942.48" transform="rotate(-90 200 200)"/>
+        <!-- the pointer rides the ring; it never crosses the readout -->
+        <g data-needle transform="rotate(0 200 200)">
+          <line x1="200" y1="36" x2="200" y2="66" stroke="#e9fbf2" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="200" cy="50" r="5.5" fill="#c6f36b" stroke="#04140f" stroke-width="2"/>
+        </g>
+        <path d="M58 178 A142 142 0 0 1 250 64 A190 150 0 0 0 58 178 Z" fill="url(#glass)"/>
+        <ellipse cx="148" cy="96" rx="52" ry="10" transform="rotate(-28 148 96)" fill="#fff" opacity="0.09" filter="url(#soft)"/>
+      </svg>
+      <div class="readout">
+        <div class="count" data-count>0</div>
+        <div class="of">/ 1,000 runs matched</div>
+        <div class="state" data-state role="status" aria-live="polite">Recording the original</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec l"><b>Pricing.bas</b>OrderTotal, 23 lines<br>11 requirements, each cited</div>
+  <div class="spec r"><b>Round 1: 100% match</b>Original run in LibreOffice<br>Port in TypeScript</div>
+  <div class="grain" aria-hidden="true"></div>
+</section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- theme toggle ----------
+  var toggle = document.querySelector("[data-toggle]");
+  function label() { toggle.setAttribute("aria-label", root.dataset.theme === "dark" ? "Switch to light theme" : "Switch to dark theme"); }
+  label();
+  toggle.addEventListener("click", function () {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("seance-theme", root.dataset.theme); } catch (e) {}
+    label();
+  });
+
+  // ---------- the macro's code behind the scene (the real sample) ----------
+  var vba = [
+    "Attribute VB_Name = \"Pricing\"",
+    "Option Explicit",
+    "",
+    "' Order total with tier discount, volume bonus, cap and regional tax",
+    "' Author: (left the company)",
+    "Public Function OrderTotal(qty As Long, unitPrice As Double, tier As String, region As String) As Double",
+    "    Dim subtotal As Double, disc As Double, tax As Double",
+    "    subtotal = qty * unitPrice",
+    "    Select Case tier",
+    "        Case \"A\": disc = 0.05",
+    "        Case \"B\": disc = 0.1",
+    "        Case \"C\": disc = 0.12",
+    "        Case Else: disc = 0",
+    "    End Select",
+    "    If qty >= 100 Then disc = disc + 0.05",
+    "    If disc > 0.15 Then disc = 0.15",
+    "    Select Case region",
+    "        Case \"EU\": tax = 0.2",
+    "        Case \"US\": tax = 0.07",
+    "        Case Else: tax = 0",
+    "    End Select",
+    "    OrderTotal = Round(subtotal * (1 - disc) * (1 + tax), 2)",
+    "End Function",
+    "",
+    "Public Sub RecalcSheet()",
+    "    Range(\"E2\").Value = OrderTotal(Range(\"A2\"), Range(\"B2\"), Range(\"C2\"), Range(\"D2\"))",
+    "End Sub",
+    ""
+  ];
+  var text = "";
+  for (var rep = 0; rep < 3; rep++) text += vba.join("\n") + "\n";
+  document.querySelectorAll("[data-code]").forEach(function (el) { el.textContent = text; });
+
+  // ---------- the candle: cursor light reveals the code ----------
+  var hero = document.querySelector("[data-hero]");
+  var finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+  function rest() {
+    var r = hero.getBoundingClientRect(), d = document.querySelector("[data-instrument]").getBoundingClientRect();
+    return { x: d.left - r.left + d.width / 2, y: d.top - r.top + d.height / 2 };
+  }
+  function set(x, y) { hero.style.setProperty("--x", x + "px"); hero.style.setProperty("--y", y + "px"); }
+  var p0 = rest(); tx = cx = p0.x; ty = cy = p0.y; set(cx, cy);
+  if (!reduce && finePointer) {
+    hero.addEventListener("pointermove", function (e) {
+      var r = hero.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top;
+      if (!raf) raf = requestAnimationFrame(follow);
+    });
+    hero.addEventListener("pointerleave", function () { var p = rest(); tx = p.x; ty = p.y; if (!raf) raf = requestAnimationFrame(follow); });
+  } else {
+    hero.style.setProperty("--r", "320px");
+  }
+  function follow() {
+    // the flame lags a little behind the hand
+    cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; set(cx, cy);
+    raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5 ? requestAnimationFrame(follow) : 0;
+  }
+  addEventListener("resize", function () { if (!finePointer || reduce) { var p = rest(); set(p.x, p.y); } });
+
+  // ---------- dial ticks ----------
+  var ticks = document.querySelector("[data-ticks]"), ns = "http://www.w3.org/2000/svg";
+  for (var i = 0; i < 60; i++) {
+    var major = i % 5 === 0, a = (i / 60) * Math.PI * 2, r1 = major ? 161 : 164, r2 = 168;
+    var l = document.createElementNS(ns, "line");
+    l.setAttribute("x1", 200 + r1 * Math.sin(a)); l.setAttribute("y1", 200 - r1 * Math.cos(a));
+    l.setAttribute("x2", 200 + r2 * Math.sin(a)); l.setAttribute("y2", 200 - r2 * Math.cos(a));
+    l.setAttribute("stroke", major ? "#8db8a6" : "#2e5c4b"); l.setAttribute("stroke-width", major ? 2 : 1.2);
+    ticks.appendChild(l);
+  }
+
+  // ---------- the living moment: 1,000 recorded runs stream into the dial ----------
+  var inst = document.querySelector("[data-instrument]");
+  var arc = document.querySelector("[data-arc]"), needle = document.querySelector("[data-needle]");
+  var countEl = document.querySelector("[data-count]"), stateEl = document.querySelector("[data-state]");
+  var canvas = document.querySelector("canvas.stream"), ctx = canvas.getContext("2d");
+  var C = 942.48, N = 1000, EMIT = 2600, FLIGHT = 900;
+  var dots = [], start = 0, arrived = 0, running = false, dpr = 1;
+
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    var r = hero.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+  }
+  size(); addEventListener("resize", size);
+
+  function show(n) {
+    var f = n / N;
+    arc.setAttribute("stroke-dashoffset", (C * (1 - f)).toFixed(2));
+    needle.setAttribute("transform", "rotate(" + (f * 360).toFixed(2) + " 200 200)");
+    countEl.textContent = n.toLocaleString("en-US");
+  }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function play() {
+    inst.classList.remove("locked");
+    stateEl.textContent = "Recording the original";
+    if (reduce) { show(N); lock(); return; }
+    var hr = hero.getBoundingClientRect(), d = inst.getBoundingClientRect();
+    var ox = d.left - hr.left + d.width / 2, oy = d.top - hr.top + d.height / 2, R = d.width * 0.375;
+    dots = [];
+    for (var k = 0; k < N; k++) {
+      // half the runs come from the original (left, the code), half from the port (right)
+      var fromLeft = k % 2 === 0, ang = (k / N) * Math.PI * 2 - Math.PI / 2;
+      var sx = fromLeft ? -40 - Math.random() * 120 : hr.width + 40 + Math.random() * 120;
+      var sy = oy + (Math.random() - 0.5) * hr.height * 0.9;
+      dots.push({
+        t0: (k / N) * EMIT * (0.6 + 0.4 * (k / N)), sx: sx, sy: sy,
+        mx: (sx + ox) / 2 + (Math.random() - 0.5) * 160, my: sy + (oy - sy) * 0.2 - 120 * Math.random(),
+        ex: ox + R * Math.cos(ang), ey: oy + R * Math.sin(ang), left: fromLeft, done: false
+      });
+    }
+    arrived = 0; show(0); start = performance.now();
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  }
+
+  function frame(now) {
+    var t = now - start, live = 0;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var light = root.dataset.theme === "light";
+    for (var k = 0; k < dots.length; k++) {
+      var p = dots[k], u = (t - p.t0) / FLIGHT;
+      if (u < 0) { live++; continue; }
+      if (u >= 1) { if (!p.done) { p.done = true; arrived++; } continue; }
+      live++;
+      var e = easeOut(u), a = 1 - e, x = a * a * p.sx + 2 * a * e * p.mx + e * e * p.ex, y = a * a * p.sy + 2 * a * e * p.my + e * e * p.ey;
+      ctx.globalAlpha = 0.25 + 0.75 * e;
+      ctx.fillStyle = p.left ? (light ? "#2e7d5b" : "#8db8a6") : (light ? "#1f7a55" : "#c6f36b");
+      ctx.beginPath(); ctx.arc(x, y, 1.6 + e * 0.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    show(Math.min(arrived, N));
+    if (arrived > 0 && stateEl.textContent === "Recording the original") stateEl.textContent = "Comparing with the port";
+    if (live > 0) requestAnimationFrame(frame);
+    else { running = false; ctx.clearRect(0, 0, canvas.width, canvas.height); show(N); lock(); }
+  }
+  function lock() { inst.classList.add("locked"); stateEl.textContent = "Matched. The port behaves like the original."; }
+
+  // ---------- wordmark: set edge to edge, exactly the content width ----------
+  var word = document.querySelector(".wordmark");
+  function fitWord() {
+    var gutter = parseFloat(getComputedStyle(document.querySelector(".stage")).paddingLeft) || 24;
+    var target = Math.min(hero.clientWidth, 1360) - gutter * 2;
+    word.style.fontSize = "100px";
+    var range = document.createRange(); range.selectNodeContents(word);
+    var textW = range.getBoundingClientRect().width;
+    if (textW > 0) word.style.fontSize = (100 * target / textW).toFixed(1) + "px";
+  }
+  addEventListener("resize", fitWord);
+
+  document.querySelector("[data-replay]").addEventListener("click", play);
+  // start once the fonts are in, so the readout never jumps
+  fitWord();
+  // the moment plays once, when the instrument is actually on screen (below the fold on phones)
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
+    fitWord();
+    if (!("IntersectionObserver" in window)) { setTimeout(play, 350); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { io.disconnect(); setTimeout(play, 250); }
+    }, { threshold: 0.6 });
+    io.observe(inst);
+  });
+})();
+</script>
+</body>
+</html>

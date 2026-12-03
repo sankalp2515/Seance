@@ -1,0 +1,44 @@
+{
+  "id": "order-pricing/OrderTotal",
+  "version": 1,
+  "entry": { "module": "Pricing", "procedure": "OrderTotal", "kind": "function" },
+  "inputs": [
+    { "name": "qty", "type": "integer", "min": 1, "max": 500 },
+    { "name": "unitPrice", "type": "number", "min": 0.5, "max": 999, "decimals": 2 },
+    { "name": "tier", "type": "enum", "values": ["A", "B", "C", "D"] },
+    { "name": "region", "type": "enum", "values": ["EU", "US", "IN"] }
+  ],
+  "outputs": [{ "name": "OrderTotal", "type": "number", "decimals": 2 }],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "THE SYSTEM SHALL compute the subtotal as qty times unitPrice.",
+      "citation": "Pricing:8-8"
+    },
+    {
+      "id": "REQ-2",
+      "text": "WHEN tier is \"A\" THE SYSTEM SHALL apply a 0.05 discount; WHEN tier is \"B\" 0.10; WHEN tier is \"C\" 0.12; for any other tier no discount.",
+      "citation": "Pricing:9-14"
+    },
+    {
+      "id": "REQ-3",
+      "text": "WHEN qty >= 100 THE SYSTEM SHALL add 0.05 to the discount.",
+      "citation": "Pricing:15-15"
+    },
+    {
+      "id": "REQ-4",
+      "text": "IF the discount exceeds 0.15 THEN THE SYSTEM SHALL cap it at 0.15.",
+      "citation": "Pricing:16-16"
+    },
+    {
+      "id": "REQ-5",
+      "text": "WHEN region is \"EU\" THE SYSTEM SHALL add 0.2 tax; WHEN region is \"US\" 0.07; for any other region no tax.",
+      "citation": "Pricing:17-21"
+    },
+    {
+      "id": "REQ-6",
+      "text": "THE SYSTEM SHALL return OrderTotal as subtotal times (1 - discount) times (1 + tax), rounded to 2 decimals with banker's rounding (half to even).",
+      "citation": "Pricing:22-22"
+    }
+  ]
+}

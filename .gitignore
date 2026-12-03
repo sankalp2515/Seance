@@ -1,0 +1,18 @@
+node_modules/
+.next/
+dist/
+cdk.out/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+spikes/out/
+.pytest_cache/
+# local-only: test login, deploy outputs, real-run data used by the mock harness
+infra/.e2e-user.json
+**/cdk-outputs-*.json
+apps/web/prototype/mock/
+.taste-skill/
+.hallmark/

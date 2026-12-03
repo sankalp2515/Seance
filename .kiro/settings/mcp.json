@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "vba-inspector": {
+      "command": "node",
+      "args": ["tools/vba-inspector/dist/index.js"],
+      "disabled": true,
+      "autoApprove": ["list_procedures", "get_procedure"]
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}" },
+      "disabled": false
+    }
+  }
+}

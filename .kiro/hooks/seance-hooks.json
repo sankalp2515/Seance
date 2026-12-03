@@ -1,0 +1,64 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "prove-engine-on-save",
+      "description": "Engine code is property-tested: re-run its proofs whenever it changes.",
+      "trigger": "PostFileSave",
+      "matcher": "packages/engine/src/.*\\.ts$",
+      "action": { "type": "command", "command": "npx -y pnpm@9.15.4 --filter @seance/engine test" },
+      "timeout": 120,
+      "enabled": true
+    },
+    {
+      "name": "contract-check-on-save",
+      "description": "Living contract: a saved port is re-checked against its 1,000 golden traces and names the requirement it breaks.",
+      "trigger": "PostFileSave",
+      "matcher": "samples/.*/port/.*\\.ts$",
+      "action": { "type": "command", "command": "npx -y pnpm@9.15.4 --filter @seance/contract-action check" },
+      "timeout": 120,
+      "enabled": true
+    },
+    {
+      "name": "pipeline-tests-on-save",
+      "description": "Pipeline and platform code: run its tests (scripted model, no tokens spent).",
+      "trigger": "PostFileSave",
+      "matcher": "services/pipeline/src/.*\\.ts$",
+      "action": { "type": "command", "command": "npx -y pnpm@9.15.4 --filter @seance/pipeline test" },
+      "timeout": 180,
+      "enabled": true
+    },
+    {
+      "name": "spec-citation-guard",
+      "description": "Keep specs honest: EARS wording and real citations.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/specs/.*\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec file changed. Check that every acceptance criterion in requirements.md uses EARS (WHEN/WHILE/IF/WHERE ... THE SYSTEM SHALL), that every task in tasks.md names the requirement numbers it implements, and that any Module:start-end citation points at lines that exist. List violations with file and line; do not rewrite unrelated text."
+      },
+      "enabled": true
+    },
+    {
+      "name": "traceability-on-stop",
+      "description": "When the agent finishes, keep the requirement-to-test map current.",
+      "trigger": "Stop",
+      "action": {
+        "type": "agent",
+        "prompt": "If code or specs changed in this session, update docs/traceability.md: map each spec requirement (spec name + number) to the test file and test name that proves it, and mark any requirement with no test as GAP. If nothing relevant changed, do nothing."
+      },
+      "enabled": true
+    },
+    {
+      "name": "no-secrets-guard",
+      "description": "Block credentials and real workbook data from entering the repo.",
+      "trigger": "PreToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "agent",
+        "prompt": "Before this write, confirm it adds no credentials (AWS keys, Google service-account keys, GitHub tokens, passwords) and no real workbook cell data. Google access uses Workload Identity Federation config, which holds no secret; anything else secret belongs in environment variables or .env.example placeholders. If the write would add a secret, stop and say why."
+      },
+      "enabled": true
+    }
+  ]
+}

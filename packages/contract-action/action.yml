@@ -1,0 +1,32 @@
+name: seance-contract
+description: Re-run the Séance proof against the recorded behaviour of the original VBA macro, and name the requirement a change breaks.
+branding:
+  icon: shield
+  color: purple
+inputs:
+  manifest:
+    description: Path to a seance.json manifest. Defaults to every seance.json in the repository.
+    required: false
+    default: ""
+  comment-on-pass:
+    description: Also comment when the contract holds.
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - shell: bash
+      run: corepack enable && pnpm install --frozen-lockfile
+    - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        SEANCE_COMMENT_ON_PASS: ${{ inputs.comment-on-pass }}
+      run: |
+        if [ -n "${{ inputs.manifest }}" ]; then
+          pnpm --filter @seance/contract-action check --root "$GITHUB_WORKSPACE" --manifest "${{ inputs.manifest }}"
+        else
+          pnpm --filter @seance/contract-action check --root "$GITHUB_WORKSPACE"
+        fi

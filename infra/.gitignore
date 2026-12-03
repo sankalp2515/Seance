@@ -1,0 +1,5 @@
+dist
+cdk.out
+# local deploy outputs and the e2e test login (password) never go in git
+cdk-outputs-*.json
+.e2e-user.json

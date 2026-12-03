@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- LOCAL ONLY (prototype/** is excluded from deploys). Runs the real app against the artifacts of a finished
+     AWS run so every stage can be checked without signing in. ?state=confirm | lock | running | done | diverges -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Séance (mock)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<script>(function () { var t = null; try { t = localStorage.getItem("seance-theme"); } catch (e) {} document.documentElement.dataset.theme = t === "dark" ? "dark" : "light"; })();</script>
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body>
+<header class="nav-bar"><div class="wrap nav">
+  <a class="brand" href="../" data-mark>Séance</a>
+  <nav class="nav-links"><a href="#/projects">Your séances</a><a href="#/new">Summon</a></nav>
+  <div class="nav-end"><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+    <svg class="moon" width="18" height="18" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="currentColor"/></svg>
+    <svg class="sun" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/></svg></button>
+    <div class="account" data-account></div><button class="icon-btn menu-btn" data-menu aria-label="Menu">≡</button></div>
+</div></header>
+<main id="view" tabindex="-1"></main>
+<script type="module">
+  // a placeholder session, so the app shows signed-in views; no real credential exists here
+  localStorage.setItem("seance-auth", JSON.stringify({ refresh: "mock", email: "mock@seance.test" }));
+  const { api } = await import("../assets/js/app/api.js");
+  const state = new URLSearchParams(location.search).get("state") || "done";
+  const get = async (f) => { const r = await fetch(`mock/${f}`); return f.endsWith(".json") ? r.json() : r.text(); };
+  const real = await get("project.json");
+  const ORDER = ["extract", "confirm", "trace", "confess", "lock", "resurrect", "prove"];
+  const upto = { confirm: 1, lock: 4, running: 5, done: 7, diverges: 7 }[state] ?? 7;
+  const steps = ORDER.map((s, i) => {
+    const base = real.steps.find((x) => x.step === s);
+    if (i < upto) return base;
+    if (i === upto) return { ...base, status: state === "running" ? "running" : "waiting", message: state === "running" ? "Round 1: 64% match" : "Your turn" };
+    return { step: s, status: "pending", at: base.at };
+  });
+  const project = { ...real.project, state: state === "done" || state === "diverges" ? "done" : state === "running" ? "running" : "waiting", ...(state === "confirm" || state === "lock" ? { waitingFor: state } : {}) };
+  let reqs = await get("requirements.json");
+  if (state === "lock") reqs.items = reqs.items.map((i) => ({ ...i, locked: false }));
+  let proof = await get("proof.json");
+  if (state === "diverges") proof = { ...proof, verdict: "diverges", matched: 810, matchPct: 81, mismatchCount: 190, summary: "190 of 1,000 inputs differ from the original.",
+    mismatches: [{ index: 6, inputs: { qty: 885, unitPrice: 879.5, tier: "C", region: "US" }, output: "OrderTotal", expected: 707916.15, actual: 691259.3, absDiff: 16656.85, explanation: { suspects: [{ requirementId: "REQ-7" }], unexplained: false } }] };
+  const files = { "extraction.json": await get("extraction.json"), "proposal.json": await get("proposal.json"), "requirements.json": reqs, "rounds.json": await get("rounds.json"), "port.ts": await get("port.ts"), "proof.json": proof };
+  Object.assign(api, {
+    list: async () => [project, { ...project, projectId: "p2", name: "Accruals close", filename: "Close.xlsm", state: "failed", createdAt: new Date(Date.now() - 86400e3).toISOString() }],
+    get: async () => ({ project, steps, events: real.events }),
+    artifact: async (_id, n) => files[n] ?? null,
+    confirm: async () => { alert("confirm sent"); },
+    edit: async (_id, e) => {
+      if (e.op === "lock" || e.op === "unlock") reqs.items = reqs.items.map((i) => i.req.id === e.id ? { ...i, locked: e.op === "lock" } : i);
+      if (e.op === "lockAll") reqs.items = reqs.items.map((i) => ({ ...i, locked: true }));
+      if (e.op === "delete") reqs.items = reqs.items.filter((i) => i.req.id !== e.id);
+      if (e.op === "update") { if (!/^\w+:\d+-\d+$/.test(e.citation)) throw new Error("Citations look like Pricing:16-16."); reqs.items = reqs.items.map((i) => i.req.id === e.id ? { ...i, req: { ...i.req, text: e.text, citation: e.citation }, author: "user" } : i); }
+      if (e.op === "add") reqs.items = [...reqs.items, { req: { id: `REQ-${reqs.items.length + 1}`, text: e.text, citation: e.citation }, locked: false, author: "user" }];
+      return reqs.items;
+    },
+    lock: async () => {},
+    exportZip: async () => new Blob(["mock"]),
+    github: async () => ({ url: "https://github.com/example/order-total" }),
+    remove: async () => {},
+  });
+  await import("../assets/js/app/main.js");
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "@seance/pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Séance pipeline: contract inference, Confession (EARS spec) and Resurrection (port + self-repair).",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/bedrock-sdk": "1.2.0",
+    "@aws-sdk/client-dynamodb": "3.1184.0",
+    "@aws-sdk/client-s3": "3.1184.0",
+    "@aws-sdk/client-sfn": "3.1184.0",
+    "@aws-sdk/client-sqs": "3.1184.0",
+    "@aws-sdk/lib-dynamodb": "3.1184.0",
+    "@aws-sdk/s3-presigned-post": "3.1184.0",
+    "@google/genai": "3.6.1",
+    "@seance/engine": "workspace:*",
+    "aws-jwt-verify": "5.2.1",
+    "google-auth-library": "11.3.4",
+    "typescript": "5.7.2",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "vitest": "2.1.8"
+  }
+}

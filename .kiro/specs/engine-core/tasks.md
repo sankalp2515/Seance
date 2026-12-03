@@ -1,0 +1,24 @@
+# Implementation Plan: engine-core
+
+- [x] 1. Contract model with zod schema, lossless JSON round-trip
+  - Typed inputs/outputs/requirements; errors name the field; property: parse(serialise(c)) equals c (300 runs)
+  - _Requirements: 1.1, 1.2, 1.3_
+- [x] 2. Input generation with fast-check
+  - [x] 2.1 Deterministic arbitraries per input type and seed
+  - [x] 2.2 Boundary values: min, max, 0, ±1 around thresholds quoted in requirement text
+  - [x] 2.3 Validate domains before generating; fail naming the input
+  - _Requirements: 2.1, 2.2, 2.3_
+- [x] 3. Equivalence oracle
+  - [x] 3.1 Evaluate every golden trace, report matched/total
+  - [x] 3.2 Tolerance per output from declared decimals; exact strings
+  - [x] 3.3 Mismatch carries input, old, new and absolute difference
+  - [x] 3.4 1,000 traces under 1 s in Node (measured ~2 ms)
+  - _Requirements: 3.1, 3.2, 3.3, 3.4_
+- [ ] 3.5 Run the same 1,000-trace check in the browser (web app) and record the time
+  - _Requirements: 3.4_
+- [x] 4. Mismatch → requirement tracing (citations, threshold proximity, properties; explicit "unexplained")
+  - _Requirements: 4.1, 4.2_
+- [x] 5. VBA-faithful helpers, checked against 3,175 recorded LibreOffice calls
+  - _Requirements: 5.1, 5.2_
+- [x] 6. Proof report with capped mismatch list and safe verdict (property test)
+  - _Requirements: 6.1, 6.2_
