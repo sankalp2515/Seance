@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { handle, type ApiDeps, type ApiRequest } from "../src/platform/api.js";
-import { MemoryBlobs, MemoryQueue, MemoryTable, MemoryWorkflow, Platform, testVerifier } from "../src/platform/index.js";
+import { GUEST_LIMITS, GuestIssuer, LIMITS, MemoryBlobs, MemoryQueue, MemoryTable, MemoryWorkflow, Platform, testVerifier, type GuestDirectory } from "../src/platform/index.js";
 
 let d: ApiDeps & { blobs: MemoryBlobs; queue: MemoryQueue };
 let logs: Record<string, unknown>[];
@@ -103,5 +103,63 @@ describe("HTTP API", () => {
     expect(r.status).toBe(500);
     expect(r.body).not.toContain("dynamo");
     expect(logs.at(-1)?.event).toBe("api.error");
+  });
+});
+
+describe("guest access (no sign-up)", () => {
+  function guests() {
+    const table = new MemoryTable();
+    const created: string[] = [];
+    const directory: GuestDirectory = {
+      async createUser(email, password) {
+        expect(password.length).toBeGreaterThanOrEqual(10);
+        created.push(email);
+      },
+      async signIn(email) {
+        // Cognito subs are UUIDs; reuse the one in the generated address
+        return { accessToken: `test:${email.slice("guest-".length, "guest-".length + 36)}`, refreshToken: "r", expiresIn: 3600 };
+      },
+    };
+    return { table, created, issuer: new GuestIssuer({ table, directory, salt: "s", now: () => new Date("2026-12-04T10:00:00Z") }) };
+  }
+  const post = (deps: Partial<ApiDeps>, ip: string) =>
+    handle({ method: "POST", path: "/guest", headers: {}, body: null, sourceIp: ip } as ApiRequest, { ...d, ...deps });
+
+  it("gives each visitor a separate account without any credentials", async () => {
+    const g = guests();
+    const a = await post({ guests: g.issuer }, "198.51.100.7");
+    expect(a.status).toBe(201);
+    const s1 = data(a);
+    expect(s1.accessToken).toMatch(/^test:[0-9a-f-]{36}$/);
+    expect(g.created[0]).toMatch(/^guest-[0-9a-f-]{36}@guest\.seance\.invalid$/);
+    const s2 = data(await post({ guests: g.issuer }, "198.51.100.8"));
+    expect(s2.accessToken).not.toBe(s1.accessToken);
+    expect(new Set(g.created).size).toBe(2);
+    // the guest token works like any account's, and sees only its own projects
+    const list = await handle({ method: "GET", path: "/projects", headers: { authorization: `Bearer ${s1.accessToken}` }, body: null } as ApiRequest, d);
+    expect(list.status, list.body).toBe(200);
+    expect(data(list).projects).toEqual([]);
+  });
+
+  it("caps guests per client per day and never stores the raw address", async () => {
+    const g = guests();
+    for (let i = 0; i < GUEST_LIMITS.perIpPerDay; i++) expect((await post({ guests: g.issuer }, "203.0.113.9")).status).toBe(201);
+    const over = await post({ guests: g.issuer }, "203.0.113.9");
+    expect(over.status).toBe(429);
+    expect(data(over).error).toMatch(/Create a free account/);
+    expect(JSON.stringify(await g.table.query("GUEST", ""))).not.toContain("203.0.113.9");
+    expect((await post({ guests: g.issuer }, "203.0.113.10")).status).toBe(201);
+  });
+
+  it("is off when no issuer is configured", async () => {
+    expect((await post({}, "192.0.2.1")).status).toBe(404);
+  });
+
+  it("a global daily run cap protects the model budget across all accounts", async () => {
+    const table = new MemoryTable();
+    const p = new Platform({ table, blobs: new MemoryBlobs(), queue: new MemoryQueue(), workflow: new MemoryWorkflow(), newId: () => `g${++n}` });
+    await table.increment("GLOBAL", `RATE#runs#${Math.floor(Date.now() / 86_400_000)}`, "count", LIMITS.runsPerDayGlobal);
+    const { projectId } = await p.createUpload("carol", { filename: "Pricing.bas", size: 997 });
+    await expect(p.startPipeline("carol", projectId)).rejects.toThrow(/run limit for everyone/);
   });
 });

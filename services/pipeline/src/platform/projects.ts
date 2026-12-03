@@ -18,6 +18,8 @@ export type Gate = "confirm" | "lock";
 export const LIMITS = {
   uploadsPerHour: 10,
   runsPerDay: 20,
+  /** all users together: bounds the daily model spend whatever happens to the per-user limits */
+  runsPerDayGlobal: 200,
   maxUploadBytes: 20 * 1024 * 1024,
   presignSeconds: 300,
   defaultTokenBudget: 400_000,
@@ -110,6 +112,10 @@ export class Platform {
     const n = await this.d.table.increment(userPk(userId), `RATE#${kind}#${bucket}`, "count", 1, Math.floor(t / 1000) + window * 2);
     if (n > max) {
       throw new LimitError(kind === "uploads" ? `You can upload ${max} files per hour. Try again later.` : `You can run the pipeline ${max} times per day. Try again tomorrow.`);
+    }
+    if (kind === "runs") {
+      const all = await this.d.table.increment("GLOBAL", `RATE#runs#${bucket}`, "count", 1, Math.floor(t / 1000) + window * 2);
+      if (all > LIMITS.runsPerDayGlobal) throw new LimitError("Séance has reached today's run limit for everyone. Try again tomorrow.");
     }
   }
 

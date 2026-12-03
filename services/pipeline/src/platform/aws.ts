@@ -14,6 +14,8 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DeleteCommand, DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { SendMessageCommand, SQSClient } from "@aws-sdk/client-sqs";
 import { SendTaskSuccessCommand, SFNClient, StopExecutionCommand } from "@aws-sdk/client-sfn";
+import { AdminCreateUserCommand, AdminInitiateAuthCommand, AdminSetUserPasswordCommand, CognitoIdentityProviderClient } from "@aws-sdk/client-cognito-identity-provider";
+import type { GuestDirectory, GuestSession } from "./guest.js";
 import type { Blobs, Item, Queue, Table, Workflow } from "./table.js";
 import type { Verifier } from "./auth.js";
 
@@ -185,4 +187,32 @@ export async function cognitoVerifier(userPoolId: string, clientId: string): Pro
       return { sub: p.sub, ...(typeof p.username === "string" ? { username: p.username } : {}) };
     },
   };
+}
+
+/** Guest users in the Cognito pool: created with a suppressed invite, a permanent random password and a verified placeholder email. */
+export class CognitoGuestDirectory implements GuestDirectory {
+  constructor(
+    private readonly userPoolId: string,
+    private readonly clientId: string,
+    private readonly cognito: CognitoIdentityProviderClient = new CognitoIdentityProviderClient({}),
+  ) {}
+  async createUser(email: string, password: string) {
+    await this.cognito.send(
+      new AdminCreateUserCommand({
+        UserPoolId: this.userPoolId,
+        Username: email,
+        MessageAction: "SUPPRESS",
+        UserAttributes: [{ Name: "email", Value: email }, { Name: "email_verified", Value: "true" }],
+      }),
+    );
+    await this.cognito.send(new AdminSetUserPasswordCommand({ UserPoolId: this.userPoolId, Username: email, Password: password, Permanent: true }));
+  }
+  async signIn(email: string, password: string): Promise<GuestSession> {
+    const r = await this.cognito.send(
+      new AdminInitiateAuthCommand({ UserPoolId: this.userPoolId, ClientId: this.clientId, AuthFlow: "ADMIN_USER_PASSWORD_AUTH", AuthParameters: { USERNAME: email, PASSWORD: password } }),
+    );
+    const a = r.AuthenticationResult;
+    if (!a?.AccessToken || !a.RefreshToken) throw new Error("guest sign-in returned no tokens");
+    return { accessToken: a.AccessToken, refreshToken: a.RefreshToken, expiresIn: a.ExpiresIn ?? 3600 };
+  }
 }

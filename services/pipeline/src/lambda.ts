@@ -12,7 +12,8 @@ import { SFNClient, StartExecutionCommand } from "@aws-sdk/client-sfn";
 import { modelFromEnv } from "./provider.js";
 import { handle } from "./platform/api.js";
 import type { Verifier } from "./platform/auth.js";
-import { cognitoVerifier, DynamoTable, S3Blobs, SfnWorkflow, SqsQueue } from "./platform/aws.js";
+import { CognitoGuestDirectory, cognitoVerifier, DynamoTable, S3Blobs, SfnWorkflow, SqsQueue } from "./platform/aws.js";
+import { GuestIssuer } from "./platform/guest.js";
 import { Platform } from "./platform/projects.js";
 import * as steps from "./platform/steps.js";
 
@@ -38,10 +39,11 @@ function deps() {
 }
 
 let verifier: Promise<Verifier> | undefined;
+let guests: GuestIssuer | undefined;
 
 // ---------- api ----------
 interface HttpEvent {
-  requestContext: { http: { method: string; path: string } };
+  requestContext: { http: { method: string; path: string; sourceIp?: string } };
   rawPath?: string;
   headers?: Record<string, string | undefined>;
   queryStringParameters?: Record<string, string | undefined>;
@@ -52,6 +54,11 @@ interface HttpEvent {
 export async function api(event: HttpEvent) {
   verifier ??= cognitoVerifier(env("USER_POOL_ID"), env("USER_POOL_CLIENT_ID"));
   const { platform, blobs } = deps();
+  guests ??= new GuestIssuer({
+    table: new DynamoTable(env("TABLE_NAME")),
+    directory: new CognitoGuestDirectory(env("USER_POOL_ID"), env("USER_POOL_CLIENT_ID")),
+    salt: env("GUEST_SALT"),
+  });
   const body = event.body && event.isBase64Encoded ? Buffer.from(event.body, "base64").toString("utf8") : event.body;
   const res = await handle(
     {
@@ -60,8 +67,9 @@ export async function api(event: HttpEvent) {
       headers: event.headers ?? {},
       query: event.queryStringParameters ?? {},
       body: body ?? null,
+      ...(event.requestContext.http.sourceIp ? { sourceIp: event.requestContext.http.sourceIp } : {}),
     },
-    { platform, blobs, verifier: await verifier },
+    { platform, blobs, verifier: await verifier, guests },
   );
   return { statusCode: res.status, headers: res.headers, body: res.body, isBase64Encoded: res.isBase64Encoded ?? false };
 }

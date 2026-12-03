@@ -6,6 +6,7 @@
  * comes only from the verified token, never from the path or body (platform R1.1-R1.2).
  *
  *   GET    /health
+ *   POST   /guest                             no auth: a fresh isolated guest account's tokens (rate limited)
  *   GET    /projects                          list my projects
  *   POST   /projects                          {filename, size, name?} -> {projectId, upload}
  *   GET    /projects/{id}?since=<cursor>      project, steps, events after the cursor
@@ -22,6 +23,7 @@ import { pushToGitHub, type FileMap } from "../export.js";
 import type { RequirementEdit } from "../requirements.js";
 import { requireUser, type Verifier } from "./auth.js";
 import { ConflictError, InvalidError, NotFoundError, Platform } from "./projects.js";
+import type { GuestIssuer } from "./guest.js";
 import type { Blobs } from "./table.js";
 
 export interface ApiRequest {
@@ -30,6 +32,8 @@ export interface ApiRequest {
   headers: Record<string, string | undefined>;
   query?: Record<string, string | undefined>;
   body?: string | null;
+  /** client address from the gateway, used only (hashed) to rate-limit guest sessions */
+  sourceIp?: string;
 }
 
 export interface ApiResponse {
@@ -43,6 +47,7 @@ export interface ApiDeps {
   platform: Platform;
   blobs: Blobs;
   verifier: Verifier;
+  guests?: GuestIssuer;
   fetch?: typeof fetch;
   log?: (entry: Record<string, unknown>) => void;
 }
@@ -73,6 +78,12 @@ export async function handle(req: ApiRequest, d: ApiDeps): Promise<ApiResponse> 
   const parts = req.path.replace(/\/+$/, "").split("/").filter(Boolean);
   try {
     if (method === "GET" && parts.length === 1 && parts[0] === "health") return json(200, { ok: true });
+    if (method === "POST" && parts.length === 1 && parts[0] === "guest") {
+      if (!d.guests) throw new NotFoundError("Not found.");
+      const session = await d.guests.issue(req.sourceIp);
+      log({ event: "api.guest" });
+      return json(201, session);
+    }
     if (parts[0] !== "projects") throw new NotFoundError("Not found.");
 
     const header = req.headers.authorization ?? req.headers.Authorization;

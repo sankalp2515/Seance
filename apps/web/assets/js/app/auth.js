@@ -48,17 +48,29 @@ function load() {
   return session;
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ refresh: session.refresh, email: session.email })); } catch { /* private mode */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ refresh: session.refresh, email: session.email, guest: !!session.guest })); } catch { /* private mode */ }
 }
 
 export function currentEmail() { return load()?.email ?? null; }
+export function isGuest() { return !!load()?.guest; }
+
+/** A fresh, isolated guest account from the API (no sign-up). Rate limited per visitor. */
+export async function startGuest() {
+  let res;
+  try { res = await fetch(`${CONFIG.apiUrl}/guest`, { method: "POST" }); }
+  catch { throw new AuthError("Network", "Can't reach Séance. Check your connection and try again."); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new AuthError("Guest", data.error || "Guest sessions aren't available right now. Create a free account instead.");
+  session = { access: data.accessToken, expires: Date.now() + (data.expiresIn - 60) * 1000, refresh: data.refreshToken, email: null, guest: true };
+  save();
+}
 export function isSignedIn() { return !!load(); }
 
 export async function signIn(email, password) {
   const r = await call("InitiateAuth", { AuthFlow: "USER_PASSWORD_AUTH", ClientId: CONFIG.clientId, AuthParameters: { USERNAME: email, PASSWORD: password } });
   const a = r.AuthenticationResult;
   if (!a) throw new AuthError("Challenge", "This account needs a step we don't support yet.");
-  session = { access: a.AccessToken, expires: Date.now() + (a.ExpiresIn - 60) * 1000, refresh: a.RefreshToken, email };
+  session = { access: a.AccessToken, expires: Date.now() + (a.ExpiresIn - 60) * 1000, refresh: a.RefreshToken, email, guest: false };
   save();
 }
 

@@ -18,7 +18,10 @@ let stopPolling = () => {};
 function renderAccount() {
   const slot = document.querySelector("[data-account]");
   if (!slot) return;
-  if (auth.isSignedIn()) {
+  if (auth.isSignedIn() && auth.isGuest()) {
+    slot.innerHTML = `<span class="chip" title="A private guest session in this browser">Guest</span>
+      <a class="btn btn-quiet btn-small hide-sm" href="#/signup">Create account</a>`;
+  } else if (auth.isSignedIn()) {
     slot.innerHTML = `<span class="small hide-sm" title="${esc(auth.currentEmail())}">${esc(auth.currentEmail())}</span>
       <button class="btn btn-quiet btn-small" type="button" data-signout>Sign out</button>`;
     slot.querySelector("[data-signout]").addEventListener("click", () => { auth.signOut(); renderAccount(); go("#/signin"); });
@@ -29,11 +32,16 @@ function renderAccount() {
 function setTitle(t) { document.title = `${t} · Séance`; }
 function focusMain() { const h = view.querySelector("h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
 
-function requireAuth(next) {
+/** Signed in, or a guest session is started on the spot: nobody has to sign up to use Séance. */
+async function requireAuth(next) {
   if (auth.isSignedIn()) return true;
-  try { sessionStorage.setItem("seance-next", next); } catch { /* none */ }
-  go("#/signin");
-  return false;
+  view.innerHTML = `<div class="wrap page narrow"><div class="skeleton"></div><p class="small" role="status">Opening a guest session…</p></div>`;
+  try { await auth.startGuest(); renderAccount(); return true; }
+  catch (err) {
+    try { sessionStorage.setItem("seance-next", next); sessionStorage.setItem("seance-guest-error", err.message); } catch { /* none */ }
+    go("#/signin");
+    return false;
+  }
 }
 function afterSignIn() {
   let next = "#/projects";
@@ -64,8 +72,18 @@ function viewSignIn() {
       <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required><span class="error" data-error="password"></span></div>
       <p class="form-error" data-form-error role="alert" hidden></p>
       <button class="btn btn-primary" type="submit" data-label="Sign in">Sign in</button>
-    </form>`, `New here? <a class="link" href="#/signup">Create an account</a>`);
+    </form>
+    <div class="or"><span>or</span></div>
+    <button class="btn btn-secondary" type="button" data-guest>Continue without an account</button>`, `New here? <a class="link" href="#/signup">Create an account</a>`);
   const form = view.querySelector("[data-form]");
+  let guestError = null;
+  try { guestError = sessionStorage.getItem("seance-guest-error"); sessionStorage.removeItem("seance-guest-error"); } catch { /* none */ }
+  if (guestError) formError(form, guestError);
+  view.querySelector("[data-guest]").addEventListener("click", async (e) => {
+    e.currentTarget.disabled = true;
+    try { await auth.startGuest(); afterSignIn(); }
+    catch (err) { e.currentTarget.disabled = false; formError(form, err.message); }
+  });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = form.email.value.trim(), password = form.password.value;
@@ -102,6 +120,7 @@ function viewSignUp() {
     const btn = form.querySelector("button[type=submit]"); busy(btn, true, "Creating…"); formError(form, "");
     try {
       await auth.signUp(email, password);
+      if (auth.isGuest()) auth.signOut();
       try { sessionStorage.setItem("seance-email", email); sessionStorage.setItem("seance-pw", password); } catch { /* none */ }
       go("#/confirm");
     } catch (err) { busy(btn, false, "Create account"); formError(form, err.message); }
@@ -158,13 +177,14 @@ function ago(iso) {
 }
 
 async function viewProjects() {
-  if (!requireAuth("#/projects")) return;
+  if (!(await requireAuth("#/projects"))) return;
   setTitle("Your séances");
   view.innerHTML = `<div class="wrap page"><div class="page-head"><div><h1>Your séances</h1><p class="lede">Each one is a macro you summoned, with its spec, its port and its proof.</p></div>
     <div class="row"><a class="btn btn-secondary" href="#/sample">Run the sample</a><a class="btn btn-primary" href="#/new">Summon a macro ${ICON.arrow}</a></div></div>
     <div data-list><div class="skeleton"></div><div class="skeleton"></div></div></div>`;
   focusMain();
   const list = view.querySelector("[data-list]");
+  if (auth.isGuest()) list.insertAdjacentHTML("beforebegin", `<p class="card notice guest-note">You're in a private guest session: your séances stay in this browser for 30 days. <a class="link" href="#/signup">Create a free account</a> to keep them anywhere.</p>`);
   try {
     const projects = await api.list();
     if (!projects.length) {
@@ -204,8 +224,8 @@ async function summon(file, name, status) {
   go(`#/p/${created.projectId}`);
 }
 
-function viewNew() {
-  if (!requireAuth("#/new")) return;
+async function viewNew() {
+  if (!(await requireAuth("#/new"))) return;
   setTitle("Summon a macro");
   view.innerHTML = `<div class="wrap page narrow"><a class="back link" href="#/projects">Your séances</a>
     <h1>Summon a macro</h1><p class="lede">Upload the workbook. Séance reads every VBA module and shows you what it can prove before anything runs.</p>
@@ -252,7 +272,7 @@ function viewNew() {
 }
 
 async function viewSample() {
-  if (!requireAuth("#/sample")) return;
+  if (!(await requireAuth("#/sample"))) return;
   setTitle("Run the sample");
   view.innerHTML = `<div class="wrap page narrow"><h1>Summoning the sample</h1><p class="lede">Pricing.bas: 30 lines that price an order with tier discounts, a volume bonus, a 15% cap and regional tax.</p>
     <div class="card upload-card"><div class="progress"><div class="bar"><i data-bar></i></div><span class="small" data-status>Fetching the sample…</span></div><p class="form-error" data-form-error role="alert" hidden></p></div></div>`;
@@ -289,7 +309,7 @@ function stageStatus(stage, steps) {
 const STATUS_LABEL = { done: "Done", running: "Running", waiting: "Your turn", failed: "Failed", pending: "Not yet" };
 
 async function viewProject(id, wanted) {
-  if (!requireAuth(`#/p/${id}`)) return;
+  if (!(await requireAuth(`#/p/${id}`))) return;
   setTitle("Séance");
   view.innerHTML = `<div class="wrap page"><a class="back link" href="#/projects">Your séances</a><div data-project><div class="skeleton tall"></div></div></div>`;
   const host = view.querySelector("[data-project]");

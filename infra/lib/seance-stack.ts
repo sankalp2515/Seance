@@ -366,9 +366,19 @@ export class SeanceStack extends Stack {
         QUEUE_URL: queue.queueUrl,
         USER_POOL_ID: userPool.userPoolId,
         USER_POOL_CLIENT_ID: client.userPoolClientId,
+        // HMAC key for guest rate limiting: client IPs are stored only as HMACs (unique per stack)
+        GUEST_SALT: this.stackId,
       },
     });
     table.grantReadWriteData(api);
+    // guest access: create and sign in isolated guest users in this pool only
+    api.addToRolePolicy(
+      new iam.PolicyStatement({
+        sid: "GuestUsers",
+        actions: ["cognito-idp:AdminCreateUser", "cognito-idp:AdminSetUserPassword", "cognito-idp:AdminInitiateAuth"],
+        resources: [userPool.userPoolArn],
+      }),
+    );
     bucket.grantReadWrite(api, "projects/*");
     bucket.grantPut(api, "uploads/*"); // presigned POST is signed with the API's role
     bucket.grantDelete(api, "uploads/*");
@@ -388,6 +398,7 @@ export class SeanceStack extends Stack {
     });
     const integration = new HttpLambdaIntegration("ApiIntegration", api);
     http.addRoutes({ path: "/health", methods: [apigw.HttpMethod.GET], integration });
+    http.addRoutes({ path: "/guest", methods: [apigw.HttpMethod.POST], integration });
     http.addRoutes({ path: "/projects", methods: [apigw.HttpMethod.GET, apigw.HttpMethod.POST], integration });
     http.addRoutes({ path: "/projects/{proxy+}", methods: [apigw.HttpMethod.GET, apigw.HttpMethod.POST, apigw.HttpMethod.PATCH, apigw.HttpMethod.DELETE], integration });
     const stage = http.defaultStage!.node.defaultChild as apigw.CfnStage;

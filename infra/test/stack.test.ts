@@ -119,6 +119,15 @@ describe("platform infra (CDK)", () => {
     dev.hasResourceProperties("AWS::Cognito::UserPoolClient", { ExplicitAuthFlows: Match.arrayWith(["ALLOW_USER_PASSWORD_AUTH", "ALLOW_USER_SRP_AUTH"]) });
   });
 
+  it("guest access: a public POST /guest route, and only the Api may create users, in this pool only", () => {
+    dev.hasResourceProperties("AWS::ApiGatewayV2::Route", { RouteKey: "POST /guest" });
+    const policies = Object.entries(dev.findResources("AWS::IAM::Policy")).filter(([, p]) => JSON.stringify(p).includes("cognito-idp:AdminCreateUser"));
+    expect(policies).toHaveLength(1);
+    expect(policies[0]![0]).toMatch(/^Api/);
+    const stmt = policies[0]![1].Properties.PolicyDocument.Statement.find((x: { Sid?: string }) => x.Sid === "GuestUsers");
+    expect(JSON.stringify(stmt.Resource)).toContain("Users");
+  });
+
   it("R4.1: prod keeps data (retain, point-in-time recovery); dev cleans up", () => {
     prod.hasResource("AWS::S3::Bucket", { DeletionPolicy: "Retain" });
     prod.hasResourceProperties("AWS::DynamoDB::GlobalTable", { Replicas: [Match.objectLike({ PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true } })] });

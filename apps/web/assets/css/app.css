@@ -154,3 +154,6 @@ form[data-contract] .row { margin-top: 18px; }
   .sticky-actions { background: var(--ground); border-top: 1px solid var(--line); margin-inline: calc(var(--gutter-x) * -1); padding-inline: var(--gutter-x); }
   .sticky-actions .btn { flex: 1; }
 }
+.or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.guest-note { margin-bottom: 16px; }
