@@ -150,3 +150,4 @@ textarea.input { padding: 12px 14px; min-height: 96px; resize: vertical; }
   .chip.run::before, .s-running .dot, .skeleton { animation: none !important; }
 }
 .chip.wait { background: var(--proof); color: var(--on-proof); border-color: transparent; font-weight: 600; }
+.brand-test { color: var(--accent); }
