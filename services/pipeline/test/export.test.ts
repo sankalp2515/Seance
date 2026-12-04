@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { parseContract, type GoldenTrace } from "@seance/engine";
+import { parseContract, type GoldenTrace } from "@testament/engine";
 import { exportFiles, generateProperties, loadProperties, pushToGitHub, ScriptedModel, validateProperties, zip } from "../src/index.js";
 
 const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
@@ -34,7 +34,7 @@ describe("requirement properties", () => {
     const model = new ScriptedModel([() => "```ts\n" + wrong + "\n```"]);
     const gen = await generateProperties(contract, contract.requirements, [{ module: "Pricing", source: pricing, start: 6, end: 23 }], traces, model);
     expect(gen.kept).not.toContain("REQ-5");
-    expect(gen.code).toMatch(/Dropped by Séance/);
+    expect(gen.code).toMatch(/Dropped by Testament/);
     expect(Object.keys(loadProperties(gen.code))).not.toContain("REQ-5");
   });
 });
@@ -46,53 +46,53 @@ describe("export", () => {
     for (const f of [
       "src/OrderTotal.ts",
       "src/form.json",
-      "seance.json",
-      "seance/contract.json",
-      "seance/traces.json",
-      "seance/properties.ts",
-      "seance/source/Pricing.bas",
+      "testament.json",
+      "testament/contract.json",
+      "testament/traces.json",
+      "testament/properties.ts",
+      "testament/source/Pricing.bas",
       ".kiro/specs/order-total/requirements.md",
-      ".kiro/steering/seance-contract.md",
-      ".kiro/hooks/seance-contract.json",
+      ".kiro/steering/testament-contract.md",
+      ".kiro/hooks/testament-contract.json",
       "test/contract.test.ts",
-      ".github/workflows/seance-contract.yml",
+      ".github/workflows/testament-contract.yml",
       "package.json",
       "README.md",
       "LICENSE",
     ])
       expect(files, f).toHaveProperty([f]);
-    expect(files["src/OrderTotal.ts"]).toContain('from "@seance/engine"');
+    expect(files["src/OrderTotal.ts"]).toContain('from "@testament/engine"');
     expect(files["src/OrderTotal.ts"]).not.toContain("packages/engine");
     expect(files[".kiro/specs/order-total/requirements.md"]).toContain("(REQ-4, Pricing:16-16)");
     expect(files["LICENSE"]).toContain("Copyright (c) 2026 Acme Ltd");
-    expect(JSON.parse(files["seance.json"]!).module).toBe("src/OrderTotal.ts");
+    expect(JSON.parse(files["testament.json"]!).module).toBe("src/OrderTotal.ts");
   });
 
   it("carries its own engine and checker, so it installs from the public npm registry alone", () => {
     const pkg = JSON.parse(files["package.json"]!);
-    expect(pkg.dependencies["@seance/engine"]).toBe("file:seance/vendor/engine");
-    expect(pkg.devDependencies["@seance/contract-action"]).toBe("file:seance/vendor/contract-action");
+    expect(pkg.dependencies["@testament/engine"]).toBe("file:testament/vendor/engine");
+    expect(pkg.devDependencies["@testament/contract-action"]).toBe("file:testament/vendor/contract-action");
     // every other dependency is a pinned public package
     for (const [name, v] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies }) as [string, string][])
-      if (!name.startsWith("@seance/")) expect(v, name).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(files["seance/vendor/engine/index.js"]).toContain("function vbaRound");
-    expect(files["seance/vendor/engine/index.d.ts"]).toBeDefined();
-    expect(JSON.parse(files["seance/vendor/contract-action/package.json"]!).bin["seance-contract"]).toBe("./cli.js");
+      if (!name.startsWith("@testament/")) expect(v, name).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(files["testament/vendor/engine/index.js"]).toContain("function vbaRound");
+    expect(files["testament/vendor/engine/index.d.ts"]).toBeDefined();
+    expect(JSON.parse(files["testament/vendor/contract-action/package.json"]!).bin["testament-contract"]).toBe("./cli.js");
     // the vendored checker never drags in cloud or model SDKs
-    expect(files["seance/vendor/contract-action/cli.js"]).not.toMatch(/@aws-sdk|bedrock-sdk|@google\/genai/);
-    expect(JSON.parse(files["seance/vendor/contract-action/package.json"]!).bin["seance-mcp"]).toBe("./mcp.js");
+    expect(files["testament/vendor/contract-action/cli.js"]).not.toMatch(/@aws-sdk|bedrock-sdk|@google\/genai/);
+    expect(JSON.parse(files["testament/vendor/contract-action/package.json"]!).bin["testament-mcp"]).toBe("./mcp.js");
   });
 
   it("puts the contract in Kiro: MCP server, steering, a stop hook and the proven port", () => {
-    expect(JSON.parse(files[".kiro/settings/mcp.json"]!).mcpServers.seance.args).toContain("seance-mcp");
-    expect(files[".kiro/steering/seance-contract.md"]).toContain("check_contract");
-    expect(JSON.parse(files[".kiro/hooks/seance-contract.json"]!).hooks.map((h: { trigger: string }) => h.trigger)).toEqual(["PostFileSave", "Stop"]);
-    expect(files["seance/proven/OrderTotal.ts"]).toBe(files["src/OrderTotal.ts"]);
-    expect(JSON.parse(files["seance.json"]!).proven).toBe("seance/proven/OrderTotal.ts");
+    expect(JSON.parse(files[".kiro/settings/mcp.json"]!).mcpServers.testament.args).toContain("testament-mcp");
+    expect(files[".kiro/steering/testament-contract.md"]).toContain("check_contract");
+    expect(JSON.parse(files[".kiro/hooks/testament-contract.json"]!).hooks.map((h: { trigger: string }) => h.trigger)).toEqual(["PostFileSave", "Stop"]);
+    expect(files["testament/proven/OrderTotal.ts"]).toBe(files["src/OrderTotal.ts"]);
+    expect(JSON.parse(files["testament.json"]!).proven).toBe("testament/proven/OrderTotal.ts");
   });
 
   it("zips into an archive that standard tools can read", () => {
-    const dir = mkdtempSync(join(tmpdir(), "seance-zip-"));
+    const dir = mkdtempSync(join(tmpdir(), "testament-zip-"));
     const z = join(dir, "export.zip");
     writeFileSync(z, zip(files, "order-total"));
     // Python's zipfile checks every CRC and header (a stricter reader than most unzip tools).

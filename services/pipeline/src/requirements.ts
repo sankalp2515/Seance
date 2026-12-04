@@ -3,7 +3,7 @@
  * A requirement is valid when it is EARS-shaped and cites real, non-blank lines of a module,
  * inside the entry procedure or a procedure it calls.
  */
-import { RequirementSchema, type Requirement } from "@seance/engine";
+import { RequirementSchema, type Requirement } from "@testament/engine";
 
 export interface Span {
   module: string;

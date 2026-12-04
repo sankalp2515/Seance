@@ -162,3 +162,10 @@ form[data-contract] .row { margin-top: 18px; }
 .or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .guest-note { margin-bottom: 16px; }
+
+/* proof report and Kiro cards */
+.report-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; }
+.report-card > div { flex: 1 1 320px; min-width: 0; }
+.report-card h3, .kiro-card h3 { margin: 0 0 6px; }
+.kiro-card { margin-top: 20px; }
+.kiro-card .steps { margin: 8px 0 12px; padding-left: 20px; display: grid; gap: 8px; }

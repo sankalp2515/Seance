@@ -41,7 +41,7 @@ export const REQUIREMENTS = [
   { id: "REQ-6", from: 22, to: 22, text: "THE SYSTEM SHALL return OrderTotal as subtotal times (1 - discount) times (1 + tax), rounded to 2 decimals with banker's rounding (half to even)." },
 ];
 
-export const PORT_TS = `import { vbaRound } from "@seance/engine";
+export const PORT_TS = `import { vbaRound } from "@testament/engine";
 
 const TIER_DISCOUNT: Record<string, number> = { A: 0.05, B: 0.1, C: 0.12 }; // REQ-2
 const REGION_TAX: Record<string, number> = { EU: 0.2, US: 0.07 }; // REQ-5

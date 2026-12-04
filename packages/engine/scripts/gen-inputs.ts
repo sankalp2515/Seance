@@ -1,5 +1,5 @@
 // Writes deterministic input batches for the LibreOffice fixture recorder.
-//   pnpm --filter @seance/engine gen:inputs
+//   pnpm --filter @testament/engine gen:inputs
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

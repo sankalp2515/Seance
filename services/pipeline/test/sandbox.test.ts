@@ -1,6 +1,6 @@
 // Attacks a prompt-injected model could write into a port or a property. None may reach the host.
 import { describe, expect, it } from "vitest";
-import { parseContract } from "@seance/engine";
+import { parseContract } from "@testament/engine";
 import { loadPort, loadProperties, PortLoadError } from "../src/index.js";
 
 const contract = parseContract({
@@ -11,7 +11,7 @@ const contract = parseContract({
   outputs: [{ name: "OrderTotal", type: "number", decimals: 2 }],
   requirements: [],
 });
-const port = (body: string) => `import { vbaRound } from "@seance/engine";\nexport function OrderTotal(qty: any): any {\n${body}\n}\n`;
+const port = (body: string) => `import { vbaRound } from "@testament/engine";\nexport function OrderTotal(qty: any): any {\n${body}\n}\n`;
 const host = globalThis as Record<string, unknown>;
 
 describe("port sandbox", () => {

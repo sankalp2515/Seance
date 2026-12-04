@@ -1,11 +1,11 @@
-name: seance-contract
-description: Re-run the Séance proof against the recorded behaviour of the original VBA macro, and name the requirement a change breaks.
+name: testament-contract
+description: Re-run the Testament proof against the recorded behaviour of the original VBA macro, and name the requirement a change breaks.
 branding:
   icon: shield
   color: purple
 inputs:
   manifest:
-    description: Path to a seance.json manifest. Defaults to every seance.json in the repository.
+    description: Path to a testament.json manifest. Defaults to every testament.json in the repository.
     required: false
     default: ""
   comment-on-pass:
@@ -23,10 +23,10 @@ runs:
     - shell: bash
       env:
         GITHUB_TOKEN: ${{ github.token }}
-        SEANCE_COMMENT_ON_PASS: ${{ inputs.comment-on-pass }}
+        TESTAMENT_COMMENT_ON_PASS: ${{ inputs.comment-on-pass }}
       run: |
         if [ -n "${{ inputs.manifest }}" ]; then
-          pnpm --filter @seance/contract-action check --root "$GITHUB_WORKSPACE" --manifest "${{ inputs.manifest }}"
+          pnpm --filter @testament/contract-action check --root "$GITHUB_WORKSPACE" --manifest "${{ inputs.manifest }}"
         else
-          pnpm --filter @seance/contract-action check --root "$GITHUB_WORKSPACE"
+          pnpm --filter @testament/contract-action check --root "$GITHUB_WORKSPACE"
         fi

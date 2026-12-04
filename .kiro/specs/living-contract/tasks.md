@@ -4,7 +4,7 @@
   - _Requirements: 1.1_
 - [x] 2. Zip download and push to a new GitHub repo (token never logged)
   - _Requirements: 1.2_
-- [x] 3. seance-contract check: oracle + properties over stored traces
+- [x] 3. testament-contract check: oracle + properties over stored traces
   - _Requirements: 2.1_
 - [x] 4. Failure report and sticky PR comment naming requirement, input, old vs new
   - _Requirements: 2.2_

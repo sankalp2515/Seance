@@ -16,7 +16,7 @@ const result = await build({
   minify: false,
   legalComments: "none",
   metafile: true,
-  alias: { "@seance/engine": here("../../packages/engine/src/index.ts") },
+  alias: { "@testament/engine": here("../../packages/engine/src/index.ts") },
   // CommonJS dependencies (typescript, used to load ports) also read __filename/__dirname.
   banner: {
     js: [

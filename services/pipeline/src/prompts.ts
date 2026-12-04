@@ -2,9 +2,9 @@
  * Prompts. Per steering/security.md they carry code, contract shape and requirements only,
  * never workbook cell values.
  */
-import type { Contract, Requirement } from "@seance/engine";
+import type { Contract, Requirement } from "@testament/engine";
 
-export const SYSTEM = `You are Séance, a careful legacy-code analyst. You read Excel VBA and describe exactly what it does, line by line, without improving or guessing. You know VBA's numeric semantics: Round is banker's rounding applied to the binary double, Int floors, Fix truncates, CLng/CInt round half to even and overflow with error 6, Mod and \\ round their operands to Long first, Select Case falls through to Case Else, string comparison is binary by default. Answer only in the format asked for.`;
+export const SYSTEM = `You are Testament, a careful legacy-code analyst. You read Excel VBA and describe exactly what it does, line by line, without improving or guessing. You know VBA's numeric semantics: Round is banker's rounding applied to the binary double, Int floors, Fix truncates, CLng/CInt round half to even and overflow with error 6, Mod and \\ round their operands to Long first, Select Case falls through to Case Else, string comparison is binary by default. Answer only in the format asked for.`;
 
 export function numbered(source: string, from = 1, to?: number): string {
   const lines = source.split("\n");
@@ -113,7 +113,7 @@ ${slices(code)}
 Write one module with:
   ${signature(c)}${c.entry.kind === "sub" ? "\n  (a Sub that reads input cells and writes output cells becomes a function from the input cells to the output cells)" : ""}
 Rules:
-- Import only from "@seance/engine". Available helpers:
+- Import only from "@testament/engine". Available helpers:
 ${HELPERS}
 - Never use Math.round, toFixed or Number rounding where VBA rounds; use the helpers.
 - Keep VBA's order of floating-point operations so results match bit for bit.
@@ -155,6 +155,6 @@ ${reqs.map((r) => `${r.id} [${r.citation}]: ${r.text}`).join("\n")}
 VBA:
 ${slices(code)}
 
-Fix the cause, not the symptom: do not special-case the failing inputs. Same rules as before (imports only from "@seance/engine", VBA helpers for rounding and conversion).
+Fix the cause, not the symptom: do not special-case the failing inputs. Same rules as before (imports only from "@testament/engine", VBA helpers for rounding and conversion).
 Return the whole corrected module in a \`\`\`ts block.`;
 }

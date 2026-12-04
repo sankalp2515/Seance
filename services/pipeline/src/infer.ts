@@ -4,7 +4,7 @@
  * Every field carries the evidence it came from, and `assumed` marks guesses the user must check.
  * Nothing runs until the user confirms (R1.2); see `confirmContract`.
  */
-import { parseContract, type Contract, type InputSpec, type OutputSpec } from "@seance/engine";
+import { parseContract, type Contract, type InputSpec, type OutputSpec } from "@testament/engine";
 import { findProcedure, procBody, type Extraction, type ExtractedProcedure, type SheetInfo } from "./extraction.js";
 
 export interface FieldNote {

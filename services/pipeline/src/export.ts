@@ -1,11 +1,11 @@
 /**
  * Export (living-contract R1): everything a team needs to own the resurrected macro, as a repo.
  * Files: the port, form schema, golden traces, contract, requirement properties, the Kiro spec,
- * contract tests, the seance-contract workflow, a Kiro hook, README and LICENSE.
+ * contract tests, the testament-contract workflow, a Kiro hook, README and LICENSE.
  * Delivered as a zip, or pushed to a new GitHub repository the user owns (R1.2).
  */
 import { crc32 } from "node:zlib";
-import type { Contract, GoldenTrace, ProofReport } from "@seance/engine";
+import type { Contract, GoldenTrace, ProofReport } from "@testament/engine";
 import { formSchema } from "./form.js";
 import { VENDOR_FILES, VENDOR_VERSION } from "./vendor.generated.js";
 
@@ -32,29 +32,29 @@ export function exportFiles(x: ExportInput): FileMap {
   const proc = c.entry.procedure;
   const slug = kebab(proc);
   const year = x.year ?? new Date().getUTCFullYear();
-  const port = x.portCode.replace(/from\s+["'][^"']*engine[^"']*["']/g, 'from "@seance/engine"');
+  const port = x.portCode.replace(/from\s+["'][^"']*engine[^"']*["']/g, 'from "@testament/engine"');
   // the repo carries its own engine and checker, so it installs from the public npm registry alone
   const files: FileMap = { ...(x.vendor ?? VENDOR_FILES) };
 
   files[`src/${proc}.ts`] = port;
   // the version that was proven: when a later change breaks a run, the rule whose line it touched is named first
-  files[`seance/proven/${proc}.ts`] = port;
+  files[`testament/proven/${proc}.ts`] = port;
   files["src/form.json"] = JSON.stringify(formSchema(c), null, 2) + "\n";
-  files["seance/contract.json"] = JSON.stringify(c, null, 2) + "\n";
-  files["seance/traces.json"] = JSON.stringify({ contractId: c.id, seed: x.seed, recordedWith: "LibreOffice VBA mode (Option VBASupport 1)", traces: x.traces }) + "\n";
-  for (const [m, s] of Object.entries(x.source)) files[`seance/source/${m}.bas`] = s;
-  if (x.propertiesCode) files["seance/properties.ts"] = x.propertiesCode.replace(/from\s+["'][^"']*engine[^"']*["']/g, 'from "@seance/engine"');
-  if (x.report) files["seance/proof.json"] = JSON.stringify(x.report, null, 2) + "\n";
-  files["seance.json"] =
+  files["testament/contract.json"] = JSON.stringify(c, null, 2) + "\n";
+  files["testament/traces.json"] = JSON.stringify({ contractId: c.id, seed: x.seed, recordedWith: "LibreOffice VBA mode (Option VBASupport 1)", traces: x.traces }) + "\n";
+  for (const [m, s] of Object.entries(x.source)) files[`testament/source/${m}.bas`] = s;
+  if (x.propertiesCode) files["testament/properties.ts"] = x.propertiesCode.replace(/from\s+["'][^"']*engine[^"']*["']/g, 'from "@testament/engine"');
+  if (x.report) files["testament/proof.json"] = JSON.stringify(x.report, null, 2) + "\n";
+  files["testament.json"] =
     JSON.stringify(
       {
         name: slug,
-        contract: "seance/contract.json",
-        traces: "seance/traces.json",
+        contract: "testament/contract.json",
+        traces: "testament/traces.json",
         module: `src/${proc}.ts`,
-        proven: `seance/proven/${proc}.ts`,
-        ...(x.propertiesCode ? { properties: "seance/properties.ts" } : {}),
-        source: Object.fromEntries(Object.keys(x.source).map((m) => [m, `seance/source/${m}.bas`])),
+        proven: `testament/proven/${proc}.ts`,
+        ...(x.propertiesCode ? { properties: "testament/properties.ts" } : {}),
+        source: Object.fromEntries(Object.keys(x.source).map((m) => [m, `testament/source/${m}.bas`])),
       },
       null,
       2,
@@ -62,39 +62,39 @@ export function exportFiles(x: ExportInput): FileMap {
 
   files[`.kiro/specs/${slug}/requirements.md`] = [
     `# Requirements: ${c.entry.module}.${proc}`,
-    `Recovered from the original VBA by Séance. Each requirement cites the VBA lines it comes from (seance/source/).`,
-    `The contract (seance/contract.json) and golden traces (seance/traces.json) prove the port in src/${proc}.ts matches the original on ${x.traces.length.toLocaleString("en-US")} inputs.`,
+    `Recovered from the original VBA by Testament. Each requirement cites the VBA lines it comes from (testament/source/).`,
+    `The contract (testament/contract.json) and golden traces (testament/traces.json) prove the port in src/${proc}.ts matches the original on ${x.traces.length.toLocaleString("en-US")} inputs.`,
     "",
     `## R1 ${proc}`,
     ...c.requirements.map((r, i) => `${i + 1}. ${r.text} (${r.id}, ${r.citation})`),
     "",
   ].join("\n");
 
-  files[".kiro/steering/seance-contract.md"] = [
+  files[".kiro/steering/testament-contract.md"] = [
     "---",
     "inclusion: always",
     "---",
-    "# Séance contract",
+    "# Testament contract",
     `src/${proc}.ts is under a behavioural contract recorded from the original VBA macro.`,
-    "- Never change its results for any input in seance/traces.json unless the user explicitly changes a requirement in .kiro/specs.",
-    "- Use the VBA helpers from @seance/engine (vbaRound, vbaInt, …) for rounding and conversion; never Math.round or toFixed.",
-    "- After every change to the module, call the `check_contract` tool of the `seance` MCP server (or run `npm run contract`). It names the requirement a change breaks, with a failing input and both answers.",
-    "- If the check fails, fix the module. Never edit seance/traces.json or seance/contract.json: they record what the original macro does.",
+    "- Never change its results for any input in testament/traces.json unless the user explicitly changes a requirement in .kiro/specs.",
+    "- Use the VBA helpers from @testament/engine (vbaRound, vbaInt, …) for rounding and conversion; never Math.round or toFixed.",
+    "- After every change to the module, call the `check_contract` tool of the `testament` MCP server (or run `npm run contract`). It names the requirement a change breaks, with a failing input and both answers.",
+    "- If the check fails, fix the module. Never edit testament/traces.json or testament/contract.json: they record what the original macro does.",
     "- Use `list_requirements` and `show_requirement` to see each rule and the VBA lines it came from before changing behaviour.",
     "",
   ].join("\n");
 
   // Kiro's agent gets the contract as tools (stdio MCP server from the vendored package)
   files[".kiro/settings/mcp.json"] =
-    JSON.stringify({ mcpServers: { seance: { command: "npx", args: ["--no-install", "seance-mcp"], disabled: false, autoApprove: ["list_requirements", "show_requirement", "check_contract"] } } }, null, 2) + "\n";
+    JSON.stringify({ mcpServers: { testament: { command: "npx", args: ["--no-install", "testament-mcp"], disabled: false, autoApprove: ["list_requirements", "show_requirement", "check_contract"] } } }, null, 2) + "\n";
 
-  files[".kiro/hooks/seance-contract.json"] =
+  files[".kiro/hooks/testament-contract.json"] =
     JSON.stringify(
       {
         version: "v1",
         hooks: [
           {
-            name: "seance-contract-on-save",
+            name: "testament-contract-on-save",
             trigger: "PostFileSave",
             matcher: "src/.*\\.ts$",
             action: { type: "command", command: "npm run contract" },
@@ -102,11 +102,11 @@ export function exportFiles(x: ExportInput): FileMap {
             enabled: true,
           },
           {
-            name: "seance-contract-before-done",
+            name: "testament-contract-before-done",
             trigger: "Stop",
             action: {
               type: "agent",
-              prompt: "Before you finish: if you changed anything under src/, call the seance check_contract tool. If it fails, fix the module and check again; do not report the work as done while the contract fails.",
+              prompt: "Before you finish: if you changed anything under src/, call the testament check_contract tool. If it fails, fix the module and check again; do not report the work as done while the contract fails.",
             },
             enabled: true,
           },
@@ -118,11 +118,11 @@ export function exportFiles(x: ExportInput): FileMap {
 
   files[`test/contract.test.ts`] = `import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { checkEquivalence, parseContract, type GoldenTrace } from "@seance/engine";
-import { ${proc} } from "../src/${proc}.js";${x.propertiesCode ? `\nimport { properties } from "../seance/properties.js";` : ""}
+import { checkEquivalence, parseContract, type GoldenTrace } from "@testament/engine";
+import { ${proc} } from "../src/${proc}.js";${x.propertiesCode ? `\nimport { properties } from "../testament/properties.js";` : ""}
 
-const contract = parseContract(JSON.parse(readFileSync("seance/contract.json", "utf8")));
-const { traces } = JSON.parse(readFileSync("seance/traces.json", "utf8")) as { traces: GoldenTrace[] };
+const contract = parseContract(JSON.parse(readFileSync("testament/contract.json", "utf8")));
+const { traces } = JSON.parse(readFileSync("testament/traces.json", "utf8")) as { traces: GoldenTrace[] };
 const named = (t: unknown[]) => Object.fromEntries(contract.inputs.map((s, i) => [s.name, t[i]]));
 
 describe("${proc} keeps the original macro's behaviour", () => {
@@ -143,7 +143,7 @@ describe("${proc} keeps the original macro's behaviour", () => {
 });
 `;
 
-  files[".github/workflows/seance-contract.yml"] = `name: seance-contract
+  files[".github/workflows/testament-contract.yml"] = `name: testament-contract
 on:
   pull_request:
   push:
@@ -172,31 +172,31 @@ jobs:
         version: "1.0.0",
         private: true,
         type: "module",
-        scripts: { test: "vitest run", contract: "seance-contract" },
-        dependencies: { "@seance/engine": "file:seance/vendor/engine", "fast-check": "3.23.2", zod: "3.24.1" },
-        devDependencies: { "@seance/contract-action": "file:seance/vendor/contract-action", typescript: "5.7.2", vitest: "2.1.8" },
+        scripts: { test: "vitest run", contract: "testament-contract" },
+        dependencies: { "@testament/engine": "file:testament/vendor/engine", "fast-check": "3.23.2", zod: "3.24.1" },
+        devDependencies: { "@testament/contract-action": "file:testament/vendor/contract-action", typescript: "5.7.2", vitest: "2.1.8" },
       },
       null,
       2,
     ) + "\n";
   files["tsconfig.json"] =
-    JSON.stringify({ compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", strict: true, skipLibCheck: true, noEmit: true }, include: ["src", "test", "seance"] }, null, 2) + "\n";
+    JSON.stringify({ compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", strict: true, skipLibCheck: true, noEmit: true }, include: ["src", "test", "testament"] }, null, 2) + "\n";
   files[".gitignore"] = "node_modules/\ndist/\n";
 
   const verdict = x.report ? `${x.report.summary} (seed ${x.report.seed}, ${x.report.n.toLocaleString("en-US")} inputs)` : `Proven against ${x.traces.length.toLocaleString("en-US")} recorded runs of the original.`;
   files["README.md"] = `# ${proc}
 
-A TypeScript port of the Excel VBA procedure \`${c.entry.module}.${proc}\`, resurrected with Séance.
+A TypeScript port of the Excel VBA procedure \`${c.entry.module}.${proc}\`, resurrected with Testament.
 
 **Proof:** ${verdict}
 
 ## What is here
 - \`src/${proc}.ts\`: the port. Every line cites the requirement it implements.
-- \`.kiro/specs/${slug}/requirements.md\`: what the macro does, in EARS, with citations into \`seance/source/\`.
-- \`seance/traces.json\`: inputs and outputs recorded from the original VBA. This is the contract.
-- \`seance/contract.json\`: input domain, outputs, tolerances and requirements.${x.propertiesCode ? "\n- `seance/properties.ts`: one property per requirement, so a failure names the requirement it breaks." : ""}
+- \`.kiro/specs/${slug}/requirements.md\`: what the macro does, in EARS, with citations into \`testament/source/\`.
+- \`testament/traces.json\`: inputs and outputs recorded from the original VBA. This is the contract.
+- \`testament/contract.json\`: input domain, outputs, tolerances and requirements.${x.propertiesCode ? "\n- `testament/properties.ts`: one property per requirement, so a failure names the requirement it breaks." : ""}
 - \`src/form.json\`: a typed form schema for the inputs.
-- \`seance/vendor/\`: the Séance engine and checker (v${VENDOR_VERSION}, MIT), so this repo needs nothing but npm.
+- \`testament/vendor/\`: the Testament engine and checker (v${VENDOR_VERSION}, MIT), so this repo needs nothing but npm.
 
 ## Keeping it honest
 - \`npm test\` re-runs the proof.
@@ -204,7 +204,7 @@ A TypeScript port of the Excel VBA procedure \`${c.entry.module}.${proc}\`, resu
 - In Kiro, the hook in \`.kiro/hooks\` runs it whenever you save a file in \`src/\`, so AI edits are caught before you commit.
 
 ## Limits
-The proof covers the inputs in \`seance/traces.json\`, generated from the domain in \`seance/contract.json\`. Behaviour outside that domain is not claimed.
+The proof covers the inputs in \`testament/traces.json\`, generated from the domain in \`testament/contract.json\`. Behaviour outside that domain is not claimed.
 `;
   files["LICENSE"] = `MIT License
 
@@ -293,7 +293,7 @@ export interface PushOptions {
 export async function pushToGitHub(files: FileMap, opts: PushOptions): Promise<{ url: string; commit: string }> {
   const f = opts.fetch ?? fetch;
   const api = opts.api ?? "https://api.github.com";
-  const headers = { authorization: `Bearer ${opts.token}`, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "seance-export" };
+  const headers = { authorization: `Bearer ${opts.token}`, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "testament-export" };
   const call = async <T>(method: string, path: string, body?: unknown): Promise<T> => {
     const res = await f(`${api}${path}`, { method, headers, ...(body ? { body: JSON.stringify(body) } : {}) });
     if (!res.ok) throw new Error(`GitHub ${method} ${path} failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
@@ -302,7 +302,7 @@ export async function pushToGitHub(files: FileMap, opts: PushOptions): Promise<{
   // auto_init gives the repo a first commit so the Git Data API can build on it.
   const repo = await call<{ full_name: string; html_url: string; default_branch: string }>("POST", "/user/repos", {
     name: opts.name,
-    description: opts.description ?? "Resurrected from Excel VBA with Séance",
+    description: opts.description ?? "Resurrected from Excel VBA with Testament",
     private: opts.private ?? true,
     auto_init: true,
   });
@@ -312,7 +312,7 @@ export async function pushToGitHub(files: FileMap, opts: PushOptions): Promise<{
     tree: Object.entries(files).map(([path, content]) => ({ path, mode: "100644", type: "blob", content })),
   });
   const commit = await call<{ sha: string }>("POST", `${r}/git/commits`, {
-    message: "Resurrect from VBA with Séance\n\nPort, EARS spec, golden traces and the living contract.",
+    message: "Resurrect from VBA with Testament\n\nPort, EARS spec, golden traces and the living contract.",
     tree: tree.sha,
     parents: [ref.object.sha],
   });

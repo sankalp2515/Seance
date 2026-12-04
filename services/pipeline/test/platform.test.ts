@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it } from "vitest";
-import { parseContract, type GoldenTrace, type Value } from "@seance/engine";
+import { parseContract, type GoldenTrace, type Value } from "@testament/engine";
 import { loadPort, ScriptedModel, type Extraction } from "../src/index.js";
 import {
   awaitGate,
@@ -30,7 +30,7 @@ import {
 const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
 const extraction = readFileSync(fileURLToPath(new URL("./fixtures/pricing.extraction.json", import.meta.url)), "utf8");
 const sample = parseContract(JSON.parse(readFileSync(root("samples/order-pricing/contract.json"), "utf8")));
-const faithful = readFileSync(root("samples/order-pricing/port/OrderTotal.ts"), "utf8").replace(/from ".*engine\/src\/vba\.js"/, 'from "@seance/engine"');
+const faithful = readFileSync(root("samples/order-pricing/port/OrderTotal.ts"), "utf8").replace(/from ".*engine\/src\/vba\.js"/, 'from "@testament/engine"');
 const props = readFileSync(root("samples/order-pricing/properties.ts"), "utf8");
 
 let clock: number;

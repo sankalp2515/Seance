@@ -8,7 +8,7 @@ Covers P6 core: onboarding and the five views.
 1. Summon: upload, extraction progress, procedures and coverage report.
 2. Confess: contract confirmation, then requirements with hover-linked VBA lines.
 3. Resurrect: generated module, form to try it, repair timeline.
-4. Prove: run the séance; live match meter over N inputs; mismatch list → requirement.
+4. Prove: run the testament; live match meter over N inputs; mismatch list → requirement.
 5. Contract: export, GitHub setup, contract status history.
 
 ## R3 States and quality

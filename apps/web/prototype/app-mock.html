@@ -5,17 +5,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Séance (mock)</title>
+<title>Testament (mock)</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
-<script>(function () { var t = null; try { t = localStorage.getItem("seance-theme"); } catch (e) {} document.documentElement.dataset.theme = t === "dark" ? "dark" : "light"; })();</script>
+<script>(function () { var t = null; try { t = localStorage.getItem("testament-theme"); } catch (e) {} document.documentElement.dataset.theme = t === "dark" ? "dark" : "light"; })();</script>
 <link rel="stylesheet" href="../assets/css/tokens.css">
 <link rel="stylesheet" href="../assets/css/base.css">
 <link rel="stylesheet" href="../assets/css/app.css">
 </head>
 <body>
 <header class="nav-bar"><div class="wrap nav">
-  <a class="brand" href="../" data-mark>Séance</a>
-  <nav class="nav-links"><a href="#/projects">Your séances</a><a href="#/new">Summon</a></nav>
+  <a class="brand" href="../" data-mark>Testament</a>
+  <nav class="nav-links"><a href="#/projects">Your projects</a><a href="#/new">Summon</a></nav>
   <div class="nav-end"><button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
     <svg class="moon" width="18" height="18" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="currentColor"/></svg>
     <svg class="sun" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/></svg></button>
@@ -24,7 +24,7 @@
 <main id="view" tabindex="-1"></main>
 <script type="module">
   // a placeholder session, so the app shows signed-in views; no real credential exists here
-  localStorage.setItem("seance-auth", JSON.stringify({ refresh: "mock", email: "mock@seance.test" }));
+  localStorage.setItem("testament-auth", JSON.stringify({ refresh: "mock", email: "mock@testament.test" }));
   const { api } = await import("../assets/js/app/api.js");
   const state = new URLSearchParams(location.search).get("state") || "done";
   const get = async (f) => { const r = await fetch(`mock/${f}`); return f.endsWith(".json") ? r.json() : r.text(); };

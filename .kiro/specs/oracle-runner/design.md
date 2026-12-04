@@ -1,7 +1,7 @@
 # Design: oracle-runner (services/runner)
 
 ## Overview
-The runner is how Séance gets ground truth: it runs the customer's original VBA, unchanged, in headless LibreOffice and records what it returns for each generated input. Those golden traces are what every port is judged against. Excel is not available on Linux; LibreOffice with `Option VBASupport 1` runs the same code, and every known difference is written down in docs/vba-divergences.md.
+The runner is how Testament gets ground truth: it runs the customer's original VBA, unchanged, in headless LibreOffice and records what it returns for each generated input. Those golden traces are what every port is judged against. Excel is not available on Linux; LibreOffice with `Option VBASupport 1` runs the same code, and every known difference is written down in docs/vba-divergences.md.
 
 ## Architecture
 ```

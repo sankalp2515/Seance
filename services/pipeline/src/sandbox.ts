@@ -21,8 +21,8 @@ const BOOT = `${SANDBOX_ENGINE_JS}
 var module = { exports: {} };
 var exports = module.exports;
 function require(name) {
-  if (name === "@seance/engine") return __engine;
-  throw new Error('imports "' + name + '"; only "@seance/engine" is allowed');
+  if (name === "@testament/engine") return __engine;
+  throw new Error('imports "' + name + '"; only "@testament/engine" is allowed');
 }
 function __enc(v) {
   return JSON.stringify(v, function (k, x) { return typeof x === "number" && !isFinite(x) ? { __num: String(x) } : x; });

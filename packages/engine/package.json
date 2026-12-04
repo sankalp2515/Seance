@@ -1,5 +1,5 @@
 {
-  "name": "@seance/engine",
+  "name": "@testament/engine",
   "version": "0.1.0",
   "description": "S\u00e9ance engine: contract model, input generation, equivalence oracle, mismatch tracing and VBA-faithful helpers.",
   "license": "MIT",

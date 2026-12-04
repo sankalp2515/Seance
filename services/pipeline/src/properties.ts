@@ -7,7 +7,7 @@
  * original itself violates describes the model's belief, not the macro, and is dropped.
  */
 import ts from "typescript";
-import type { Contract, GoldenTrace, Requirement, RequirementProperty, Value } from "@seance/engine";
+import type { Contract, GoldenTrace, Requirement, RequirementProperty, Value } from "@testament/engine";
 import { extractFenced, type ModelClient } from "./model.js";
 import { checkPortSource, PortLoadError } from "./port.js";
 import { createRealm, decode, encode, exportedFunctions, message } from "./sandbox.js";
@@ -29,7 +29,7 @@ Write a TypeScript module:
 Rules:
 - Each property must hold for the original macro on every input. Allow for the final rounding: compare with a tolerance of one unit in the last decimal where the output is rounded.
 - Check only what its requirement states; do not recompute the whole result unless the requirement is about the whole result.
-- Import only from "@seance/engine" (${HELPERS.split("\n").map((l) => l.split(" — ")[0]).join("; ")}). No I/O.
+- Import only from "@testament/engine" (${HELPERS.split("\n").map((l) => l.split(" — ")[0]).join("; ")}). No I/O.
 Return only the module in a \`\`\`ts block.`;
 }
 
@@ -110,7 +110,7 @@ export async function generateProperties(
   const { kept, dropped } = validateProperties(withReqs, loadProperties(src), traces);
   if (dropped.length) {
     // Keep the file honest: comment out properties the original macro does not satisfy.
-    src += `\n\n// Dropped by Séance (the original macro does not satisfy them):\n${dropped.map((d) => `//   ${d.id}: ${d.reason}`).join("\n")}\nfor (const id of ${JSON.stringify(dropped.map((d) => d.id))}) delete (properties as Record<string, unknown>)[id];\n`;
+    src += `\n\n// Dropped by Testament (the original macro does not satisfy them):\n${dropped.map((d) => `//   ${d.id}: ${d.reason}`).join("\n")}\nfor (const id of ${JSON.stringify(dropped.map((d) => d.id))}) delete (properties as Record<string, unknown>)[id];\n`;
   }
   return { code: src, kept: Object.keys(kept), dropped };
 }

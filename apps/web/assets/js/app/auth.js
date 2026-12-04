@@ -3,7 +3,7 @@
 import { CONFIG } from "./config.js";
 
 const ENDPOINT = `https://cognito-idp.${CONFIG.region}.amazonaws.com/`;
-const KEY = "seance-auth";
+const KEY = "testament-auth";
 
 export class AuthError extends Error {
   constructor(code, message) { super(message); this.code = code; }
@@ -58,7 +58,7 @@ export function isGuest() { return !!load()?.guest; }
 export async function startGuest() {
   let res;
   try { res = await fetch(`${CONFIG.apiUrl}/guest`, { method: "POST" }); }
-  catch { throw new AuthError("Network", "Can't reach Séance. Check your connection and try again."); }
+  catch { throw new AuthError("Network", "Can't reach Testament. Check your connection and try again."); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new AuthError("Guest", data.error || "Guest sessions aren't available right now. Create a free account instead.");
   session = { access: data.accessToken, expires: Date.now() + (data.expiresIn - 60) * 1000, refresh: data.refreshToken, email: null, guest: true };

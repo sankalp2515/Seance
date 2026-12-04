@@ -4,16 +4,16 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { changedRequirements, checkManifest, manifestForModule, normaliseEngineImports, runCheck } from "../src/check.js";
-import { parseContract } from "@seance/engine";
+import { parseContract } from "@testament/engine";
 import { upsertComment, prFromEvent } from "../src/github.js";
 import { COMMENT_MARKER, markdown, terminal } from "../src/report.js";
 
 const sample = fileURLToPath(new URL("../../../samples/order-pricing/", import.meta.url));
-const manifest = join(sample, "seance.json");
+const manifest = join(sample, "testament.json");
 const port = readFileSync(join(sample, "port/OrderTotal.ts"), "utf8");
 const CAP_LINE = "  if (disc > 0.15) disc = 0.15; // REQ-4\n";
 
-describe("seance-contract check", () => {
+describe("testament-contract check", () => {
   it("passes for the faithful port", () => {
     const r = checkManifest(manifest);
     expect(r.loadError).toBeUndefined();
@@ -53,7 +53,7 @@ describe("seance-contract check", () => {
   });
 
   it("rewrites monorepo-relative engine imports only", () => {
-    expect(normaliseEngineImports('import { vbaRound } from "../../../packages/engine/src/vba.js";')).toBe('import { vbaRound } from "@seance/engine";');
+    expect(normaliseEngineImports('import { vbaRound } from "../../../packages/engine/src/vba.js";')).toBe('import { vbaRound } from "@testament/engine";');
     expect(normaliseEngineImports('import x from "../lib/other.js";')).toBe('import x from "../lib/other.js";');
   });
 });
@@ -84,7 +84,7 @@ describe("naming the rule a change touched", () => {
 
 describe("GitHub integration", () => {
   it("reads the PR from the event and keeps one sticky comment", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "seance-"));
+    const dir = mkdtempSync(join(tmpdir(), "testament-"));
     const ev = join(dir, "event.json");
     writeFileSync(ev, JSON.stringify({ pull_request: { number: 7 } }));
     const pr = prFromEvent({ GITHUB_EVENT_PATH: ev, GITHUB_REPOSITORY: "acme/pricing" });

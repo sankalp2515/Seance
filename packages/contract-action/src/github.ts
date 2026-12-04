@@ -21,7 +21,7 @@ export async function upsertComment(
   f: Fetch = fetch,
   api = process.env.GITHUB_API_URL ?? "https://api.github.com",
 ): Promise<"created" | "updated"> {
-  const headers = { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "seance-contract" };
+  const headers = { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "testament-contract" };
   const base = `${api}/repos/${pr.owner}/${pr.repo}`;
   const list = await f(`${base}/issues/${pr.number}/comments?per_page=100`, { headers });
   if (!list.ok) throw new Error(`GitHub: listing comments failed (${list.status})`);

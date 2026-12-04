@@ -1,8 +1,9 @@
-// Séance web app: hash routes, one view at a time.
+// Testament web app: hash routes, one view at a time.
 //   #/signin  #/signup  #/confirm  #/projects  #/new  #/sample  #/p/<id>[/<stage>]
 import { initChrome, MARK, codeLines } from "../site.js";
 import { api, upload, ApiError } from "./api.js";
 import * as auth from "./auth.js";
+import { proofReport } from "./report.js";
 
 const view = document.querySelector("#view");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -29,23 +30,23 @@ function renderAccount() {
     slot.innerHTML = `<a class="btn btn-quiet btn-small" href="#/signin">Sign in</a>`;
   }
 }
-function setTitle(t) { document.title = `${t} · Séance`; }
+function setTitle(t) { document.title = `${t} · Testament`; }
 function focusMain() { const h = view.querySelector("h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
 
-/** Signed in, or a guest session is started on the spot: nobody has to sign up to use Séance. */
+/** Signed in, or a guest session is started on the spot: nobody has to sign up to use Testament. */
 async function requireAuth(next) {
   if (auth.isSignedIn()) return true;
   view.innerHTML = `<div class="wrap page narrow"><div class="skeleton"></div><p class="small" role="status">Opening a guest session…</p></div>`;
   try { await auth.startGuest(); renderAccount(); return true; }
   catch (err) {
-    try { sessionStorage.setItem("seance-next", next); sessionStorage.setItem("seance-guest-error", err.message); } catch { /* none */ }
+    try { sessionStorage.setItem("testament-next", next); sessionStorage.setItem("testament-guest-error", err.message); } catch { /* none */ }
     go("#/signin");
     return false;
   }
 }
 function afterSignIn() {
   let next = "#/projects";
-  try { next = sessionStorage.getItem("seance-next") || next; sessionStorage.removeItem("seance-next"); } catch { /* none */ }
+  try { next = sessionStorage.getItem("testament-next") || next; sessionStorage.removeItem("testament-next"); } catch { /* none */ }
   renderAccount();
   go(next);
 }
@@ -66,7 +67,7 @@ function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = 
 
 function viewSignIn() {
   setTitle("Sign in");
-  authShell("Sign in", "Your séances are where you left them.", `
+  authShell("Sign in", "Your projects are where you left them.", `
     <form class="stack" novalidate data-form>
       <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" required><span class="error" data-error="email"></span></div>
       <div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required><span class="error" data-error="password"></span></div>
@@ -77,10 +78,10 @@ function viewSignIn() {
     <button class="btn btn-secondary" type="button" data-guest>Continue without an account</button>`, `New here? <a class="link" href="#/signup">Create an account</a>`);
   const form = view.querySelector("[data-form]");
   let guestError = null;
-  try { guestError = sessionStorage.getItem("seance-guest-error"); sessionStorage.removeItem("seance-guest-error"); } catch { /* none */ }
+  try { guestError = sessionStorage.getItem("testament-guest-error"); sessionStorage.removeItem("testament-guest-error"); } catch { /* none */ }
   if (guestError) formError(form, guestError);
   let known = "";
-  try { known = sessionStorage.getItem("seance-email") || ""; sessionStorage.removeItem("seance-email"); } catch { /* none */ }
+  try { known = sessionStorage.getItem("testament-email") || ""; sessionStorage.removeItem("testament-email"); } catch { /* none */ }
   if (known) form.email.value = known;
   view.querySelector("[data-guest]").addEventListener("click", async (e) => {
     e.currentTarget.disabled = true;
@@ -96,7 +97,7 @@ function viewSignIn() {
     try { await auth.signIn(email, password); afterSignIn(); }
     catch (err) {
       busy(btn, false, "Sign in");
-      if (err.code === "UserNotConfirmedException") { try { sessionStorage.setItem("seance-email", email); } catch { /* none */ } go("#/confirm"); return; }
+      if (err.code === "UserNotConfirmedException") { try { sessionStorage.setItem("testament-email", email); } catch { /* none */ } go("#/confirm"); return; }
       formError(form, err.message);
     }
   });
@@ -124,7 +125,7 @@ function viewSignUp() {
     try {
       await auth.signUp(email, password);
       if (auth.isGuest()) auth.signOut();
-      try { sessionStorage.setItem("seance-email", email); } catch { /* none */ }
+      try { sessionStorage.setItem("testament-email", email); } catch { /* none */ }
       go("#/confirm");
     } catch (err) { busy(btn, false, "Create account"); formError(form, err.message); }
   });
@@ -134,7 +135,7 @@ function viewSignUp() {
 function viewConfirm() {
   setTitle("Confirm your email");
   let email = "";
-  try { email = sessionStorage.getItem("seance-email") || ""; } catch { /* none */ }
+  try { email = sessionStorage.getItem("testament-email") || ""; } catch { /* none */ }
   authShell("Check your email", `We sent a 6-digit code to ${email ? `<b>${esc(email)}</b>` : "your address"}.`, `
     <form class="stack" novalidate data-form>
       ${email ? "" : `<div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" required><span class="error" data-error="email"></span></div>`}
@@ -157,7 +158,7 @@ function viewConfirm() {
     const btn = form.querySelector("button[type=submit]"); busy(btn, true, "Confirming…"); formError(form, "");
     try {
       await auth.confirm(who(), code);
-      try { sessionStorage.setItem("seance-email", who()); } catch { /* none */ }
+      try { sessionStorage.setItem("testament-email", who()); } catch { /* none */ }
       go("#/signin");
     } catch (err) { busy(btn, false, "Confirm"); formError(form, err.message); }
   });
@@ -181,17 +182,17 @@ function ago(iso) {
 
 async function viewProjects() {
   if (!(await requireAuth("#/projects"))) return;
-  setTitle("Your séances");
-  view.innerHTML = `<div class="wrap page"><div class="page-head"><div><h1>Your séances</h1><p class="lede">Each one is a macro you summoned, with its spec, its port and its proof.</p></div>
+  setTitle("Your projects");
+  view.innerHTML = `<div class="wrap page"><div class="page-head"><div><h1>Your projects</h1><p class="lede">Each one is a macro you summoned, with its spec, its port and its proof.</p></div>
     <div class="row"><a class="btn btn-secondary" href="#/sample">Run the sample</a><a class="btn btn-primary" href="#/new">Summon a macro ${ICON.arrow}</a></div></div>
     <div data-list><div class="skeleton"></div><div class="skeleton"></div></div></div>`;
   focusMain();
   const list = view.querySelector("[data-list]");
-  if (auth.isGuest()) list.insertAdjacentHTML("beforebegin", `<p class="card notice guest-note">You're in a private guest session: your séances stay in this browser for 30 days. <a class="link" href="#/signup">Create a free account</a> to keep them anywhere.</p>`);
+  if (auth.isGuest()) list.insertAdjacentHTML("beforebegin", `<p class="card notice guest-note">You're in a private guest session: your projects stay in this browser for 30 days. <a class="link" href="#/signup">Create a free account</a> to keep them anywhere.</p>`);
   try {
     const projects = await api.list();
     if (!projects.length) {
-      list.innerHTML = `<div class="empty card"><h2>No séances yet</h2><p class="lede">Upload a workbook with a VBA macro, or run the sample first to see every step on a real 30-line pricing macro.</p>
+      list.innerHTML = `<div class="empty card"><h2>No projects yet</h2><p class="lede">Upload a workbook with a VBA macro, or run the sample first to see every step on a real 30-line pricing macro.</p>
         <div class="row"><a class="btn btn-primary" href="#/new">Summon a macro ${ICON.arrow}</a><a class="btn btn-secondary" href="#/sample">Run the sample</a></div></div>`;
       return;
     }
@@ -206,11 +207,11 @@ function errorBox(err, retry) {
   return `<div class="card notice bad" role="alert"><b>${esc(err.message)}</b>${retry ? ` <a class="link" href="${retry}" data-retry>Try again</a>` : ""}</div>`;
 }
 
-// ---------------------------------------------------------------- new séance
+// ---------------------------------------------------------------- new project
 const ALLOWED = [".xlsm", ".xls", ".bas"];
 function checkFile(f) {
   const ext = (f.name.match(/\.[^.]+$/)?.[0] || "").toLowerCase();
-  if (ext === ".xlsb") return "Séance can't read .xlsb. In Excel, choose File > Save As > Excel Macro-Enabled Workbook (.xlsm) and upload that.";
+  if (ext === ".xlsb") return "Testament can't read .xlsb. In Excel, choose File > Save As > Excel Macro-Enabled Workbook (.xlsm) and upload that.";
   if (ext === ".xlsx") return "An .xlsx file can't contain macros. Upload the macro-enabled .xlsm version, or export the module as .bas.";
   if (!ALLOWED.includes(ext)) return "Upload an .xlsm, .xls or .bas file.";
   if (f.size > 20 * 1024 * 1024) return "That file is over 20 MB. Remove large data sheets from a copy, or export the module as .bas.";
@@ -222,7 +223,7 @@ async function summon(file, name, status) {
   status("Preparing the upload…", 0);
   const created = await api.create(file.name, file.size, name);
   await upload(created.upload, file, (p) => status("Uploading…", p));
-  status("Starting the séance…", 1);
+  status("Starting the project…", 1);
   await api.start(created.projectId);
   go(`#/p/${created.projectId}`);
 }
@@ -230,8 +231,8 @@ async function summon(file, name, status) {
 async function viewNew() {
   if (!(await requireAuth("#/new"))) return;
   setTitle("Summon a macro");
-  view.innerHTML = `<div class="wrap page narrow"><a class="back link" href="#/projects">Your séances</a>
-    <h1>Summon a macro</h1><p class="lede">Upload the workbook. Séance reads every VBA module and shows you what it can prove before anything runs.</p>
+  view.innerHTML = `<div class="wrap page narrow"><a class="back link" href="#/projects">Your projects</a>
+    <h1>Summon a macro</h1><p class="lede">Upload the workbook. Testament reads every VBA module and shows you what it can prove before anything runs.</p>
     <form class="card upload-card" novalidate data-form>
       <label class="dropzone" data-drop>
         <input type="file" name="file" accept=".xlsm,.xls,.bas" class="sr-only" data-file>
@@ -287,7 +288,7 @@ async function viewSample() {
       view.querySelector("[data-status]").textContent = msg; view.querySelector("[data-bar]").style.setProperty("--p", p.toFixed(3));
     });
   } catch (err) {
-    const fe = box.querySelector("[data-form-error]"); fe.hidden = false; fe.innerHTML = `${esc(err.message)} <a class="link" href="#/projects">Back to your séances</a>`;
+    const fe = box.querySelector("[data-form-error]"); fe.hidden = false; fe.innerHTML = `${esc(err.message)} <a class="link" href="#/projects">Back to your projects</a>`;
   }
 }
 
@@ -313,8 +314,8 @@ const STATUS_LABEL = { done: "Done", running: "Running", waiting: "Your turn", f
 
 async function viewProject(id, wanted) {
   if (!(await requireAuth(`#/p/${id}`))) return;
-  setTitle("Séance");
-  view.innerHTML = `<div class="wrap page"><a class="back link" href="#/projects">Your séances</a><div data-project><div class="skeleton tall"></div></div></div>`;
+  setTitle("Testament");
+  view.innerHTML = `<div class="wrap page"><a class="back link" href="#/projects">Your projects</a><div data-project><div class="skeleton tall"></div></div></div>`;
   const host = view.querySelector("[data-project]");
   let data = null, stage = wanted, timer = 0, alive = true, lastSig = "";
   stopPolling = () => { alive = false; clearTimeout(timer); };
@@ -368,7 +369,7 @@ async function viewProject(id, wanted) {
 
 function confirmDelete(id, host) {
   const head = host.querySelector(".project-head .row");
-  head.innerHTML = `<span class="small">Delete this séance and every file in it?</span><button class="btn btn-danger btn-small" type="button" data-yes>Delete for good</button><button class="btn btn-quiet btn-small" type="button" data-no>Keep it</button>`;
+  head.innerHTML = `<span class="small">Delete this project and every file in it?</span><button class="btn btn-danger btn-small" type="button" data-yes>Delete for good</button><button class="btn btn-quiet btn-small" type="button" data-no>Keep it</button>`;
   head.querySelector("[data-no]").addEventListener("click", () => route());
   head.querySelector("[data-yes]").addEventListener("click", async () => {
     try { await api.remove(id); go("#/projects"); } catch (err) { head.innerHTML = `<span class="error">${esc(err.message)}</span>`; }
@@ -399,7 +400,7 @@ async function stageSummon(body, ctx) {
   const c = proposal.contract, editable = cf.status === "waiting";
   const notes = Object.fromEntries((proposal.notes || []).map((n) => [n.field, n]));
   html += `<h3>Contract for ${esc(c.entry.module)}.${esc(c.entry.procedure)}</h3>
-    <p class="small">${editable ? "Check each input's range. Séance generates the 1,000 test inputs from it, so a wrong range means a weak proof. Ranges marked assumed were guessed from the code." : "Confirmed. The 1,000 test inputs were generated from these ranges."}</p>
+    <p class="small">${editable ? "Check each input's range. Testament generates the 1,000 test inputs from it, so a wrong range means a weak proof. Ranges marked assumed were guessed from the code." : "Confirmed. The 1,000 test inputs were generated from these ranges."}</p>
     <form data-contract novalidate><div class="table-scroll"><table class="data"><thead><tr><th scope="col">Input</th><th scope="col">Type</th><th scope="col">Range or values</th><th scope="col">Evidence</th></tr></thead><tbody>
     ${c.inputs.map((inp, i) => `<tr><td class="mono">${esc(inp.name)}</td><td>${esc(inp.type)}</td><td>${rangeEditor(inp, i, editable)}</td>
       <td class="small">${esc((notes[inp.name]?.evidence || []).join("; "))}${notes[inp.name]?.assumed ? ' <span class="chip">assumed</span>' : ""}</td></tr>`).join("")}
@@ -529,7 +530,7 @@ async function stageResurrect(body, ctx) {
   const rs = stepOf(ctx.data, "resurrect");
   let html = `<h2>Resurrect</h2>${stepLine(rs, "Write and repair the TypeScript port")}`;
   const rounds = rs.status === "pending" ? null : await ctx.artifact("rounds.json");
-  if (!rounds || !rounds.length) { body.innerHTML = html + waitingNote(rs.status === "pending" ? "Starts when you lock the requirements in Confess." : "The model writes the port, Séance runs it against every recorded run, and sends back what differs. Up to five rounds."); return; }
+  if (!rounds || !rounds.length) { body.innerHTML = html + waitingNote(rs.status === "pending" ? "Starts when you lock the requirements in Confess." : "The model writes the port, Testament runs it against every recorded run, and sends back what differs. Up to five rounds."); return; }
   const port = rs.status === "done" ? await ctx.artifact("port.ts") : rounds.at(-1).code;
   html += `<ol class="rounds-list">${rounds.map((r) => `<li class="card"><b>Round ${r.round}</b>
       ${r.loadError ? `<span class="bad">Did not load: ${esc(r.loadError)}</span>` : `<span class="mono">${fmt(r.matched)} / ${fmt(r.total)}</span><div class="bar"><i style="--p:${r.matchPct / 100}"></i></div><span class="mono">${r.matchPct}%</span>`}
@@ -558,8 +559,22 @@ async function stageProve(body, ctx) {
         <td class="mono bad">${esc(typeof m.actual === "object" && m.actual ? `error: ${m.actual.error}` : m.actual)}</td>
         <td>${m.explanation?.unexplained ? '<span class="small">Unexplained</span>' : (m.explanation?.suspects || []).slice(0, 2).map((s) => `<span class="chip">${esc(s.requirementId)}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div>`;
   }
-  html += `<p class="small">${esc(proof.coverage?.note || "")}</p>`;
+  html += `<p class="small">${esc(proof.coverage?.note || "")}</p>
+    <div class="card pad report-card"><div><h3>Hand it to your manager or auditor</h3>
+      <p class="small">One document with the verdict, how it was checked, every rule with the VBA lines it comes from, and what the proof covers.</p></div>
+      <button class="btn btn-primary" type="button" data-report>Download the proof report</button><p class="form-error" data-report-error role="alert" hidden></p></div>`;
   body.innerHTML = html;
+  body.querySelector("[data-report]").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try {
+      const reqs = await ctx.artifact("requirements.json");
+      const md = proofReport({ proof, reqs, project: ctx.data?.project });
+      const name = String(proof.entry || "macro").split(".").pop().replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([md], { type: "text/markdown" })), download: `${name}-proof-report.md` });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (err) { const b = body.querySelector("[data-report-error]"); b.hidden = false; b.textContent = err.message; }
+    btn.disabled = false;
+  });
 }
 
 // ---------- Contract: export ----------
@@ -567,7 +582,7 @@ async function stageContract(body, ctx) {
   const pv = stepOf(ctx.data, "prove");
   if (pv.status !== "done") { body.innerHTML = `<h2>Contract</h2>${waitingNote("Ready when the proof finishes. You'll get a repository that keeps re-running this proof on every change.")}`; return; }
   const proof = await ctx.artifact("proof.json");
-  const slug = String(proof?.entry || "seance-port").split(".").pop().replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+  const slug = String(proof?.entry || "testament-port").split(".").pop().replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
   body.innerHTML = `<h2>Contract</h2>
     <p class="lede">A repository with the port, the 1,000 recorded runs, the spec for Kiro, a hook that re-checks on save, and a GitHub workflow that names the rule a change breaks.</p>
     <div class="export-grid">
@@ -580,7 +595,14 @@ async function stageContract(body, ctx) {
         <label class="check-row"><input type="checkbox" name="private" checked> Private repository</label>
         <p class="form-error" data-form-error role="alert" hidden></p><div data-gh-result></div>
         <button class="btn btn-secondary" type="submit">Push to GitHub</button></form>
-    </div>`;
+    </div>
+    <div class="card pad kiro-card"><h3>Open it in Kiro</h3>
+      <ol class="steps">
+        <li>Open the folder in Kiro and run <span class="mono">npm install</span>. Kiro picks up the spec (<span class="mono">.kiro/specs</span>), the steering, the hooks and the <span class="mono">testament</span> MCP server on its own.</li>
+        <li>Ask Kiro's agent for a change, for example "raise the discount cap". It reads the rules with <span class="mono">list_requirements</span>, edits, runs <span class="mono">check_contract</span>, and tells you which rule a change breaks instead of calling it done.</li>
+        <li>Saving a file in <span class="mono">src/</span> re-runs the proof, and every pull request runs it in CI.</li>
+      </ol>
+      <p class="small">Working on several macros? Install the <a class="link" href="https://github.com/sankalp2515/Testament/tree/main/kiro-power" target="_blank" rel="noopener">Testament Kiro Power</a> (Powers, then Add Custom Power, then Import power from GitHub).</p></div>`;
   body.querySelector("[data-zip]").addEventListener("click", async (e) => {
     const btn = e.currentTarget; btn.disabled = true;
     try {

@@ -4,7 +4,7 @@ inclusion: always
 # Structure
 - apps/web: Next.js product UI and route handlers
 - packages/engine: pure TypeScript core (contract model, input generators, equivalence oracle, report, mismatch→REQ tracing). No AWS imports.
-- packages/contract-action: the `seance-contract` GitHub Action
+- packages/contract-action: the `testament-contract` GitHub Action
 - services/extractor: Python Lambda (VBA + workbook structure → JSON)
 - services/runner: LibreOffice container (runs VBA on input batches → golden traces)
 - services/pipeline: Lambda handlers for Step Functions steps (spec, port, repair)

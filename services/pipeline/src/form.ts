@@ -1,5 +1,5 @@
 /** Typed form schema for the ported procedure (R3.1), rendered by the web app and exported repo. */
-import type { Contract } from "@seance/engine";
+import type { Contract } from "@testament/engine";
 
 export type FormField =
   | { name: string; label: string; control: "number"; min: number; max: number; step: number }

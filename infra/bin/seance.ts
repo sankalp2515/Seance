@@ -1,7 +1,7 @@
 /**
  * CDK app. One stack per stage (platform R4.1):
- *   pnpm --filter @seance/infra deploy -- -c stage=dev
- *   pnpm --filter @seance/infra deploy -- -c stage=prod -c webOrigin=https://seance.example
+ *   pnpm --filter @testament/infra deploy -- -c stage=dev
+ *   pnpm --filter @testament/infra deploy -- -c stage=prod -c webOrigin=https://testament.example
  * Context: region, stage (dev|prod), webOrigin (comma-separated), provider (vertex|bedrock), modelId,
  *          gcpProject, gcpLocation, gcpAudience (Workload Identity pool provider), traceCount, warmRunner (true|false).
  */

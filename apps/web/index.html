@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Séance: prove your Excel macro's replacement</title>
-<meta name="description" content="Séance reads an Excel VBA macro, writes down every rule it follows, ports it to TypeScript and proves the port gives the same answer on 1,000 runs of the original.">
+<title>Testament: prove your Excel macro's replacement</title>
+<meta name="description" content="Testament reads an Excel VBA macro, writes down every rule it follows, ports it to TypeScript and proves the port gives the same answer on 1,000 runs of the original.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
 <meta name="theme-color" content="#f4f8f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#071d16" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="Séance: your Excel macro, proven in TypeScript">
+<meta property="og:title" content="Testament: your Excel macro, proven in TypeScript">
 <meta property="og:description" content="Every rule written down and cited. A TypeScript port. 1,000 runs of the original, matched.">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -26,9 +26,9 @@
 
 <header class="nav-bar">
   <div class="wrap nav">
-    <a class="brand" href="./" aria-label="Séance home" data-mark>Séance</a>
+    <a class="brand" href="./" aria-label="Testament home" data-mark>Testament</a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="#how">How it works</a><a href="#proof">Proof</a><a href="#contract">Contract</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+      <a href="#how">How it works</a><a href="#proof">Proof</a><a href="#kiro">Kiro</a><a href="#contract">Contract</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
     </nav>
     <div class="nav-end">
       <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
@@ -50,17 +50,17 @@
   <pre class="code dim" aria-hidden="true" data-code></pre>
   <pre class="code lit" aria-hidden="true" data-code></pre>
   <div class="pool" aria-hidden="true"></div>
-  <p class="wordmark" aria-hidden="true">SÉANCE</p>
+  <p class="wordmark" aria-hidden="true">TESTAMENT</p>
   <canvas class="stream" aria-hidden="true"></canvas>
 
   <div class="stage">
     <div class="copy">
       <h1 id="hero-title">Your Excel macro runs the numbers. Nobody alive knows how.</h1>
-      <p class="lede">Séance reads the VBA, writes down every rule it follows, ports it to TypeScript and proves the port gives the same answer on 1,000 runs of the original.</p>
+      <p class="lede">Testament reads the VBA, writes down every rule it follows, ports it to TypeScript and proves the port gives the same answer on 1,000 runs of the original.</p>
       <div class="actions">
         <a class="btn btn-primary" href="app/#/new">Summon a macro
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <button class="btn btn-secondary" type="button" data-replay>Watch a séance</button>
+        <button class="btn btn-secondary" type="button" data-replay>Watch the proof</button>
       </div>
     </div>
 
@@ -103,6 +103,14 @@
   <div class="grain" aria-hidden="true"></div>
 </section>
 
+<!-- ============ Kiro strip ============ -->
+<div class="kiro-strip">
+  <div class="wrap">
+    <p><b>Built with Kiro. Works inside Kiro.</b> <span>Every export is a Kiro workspace: spec, steering, hooks, an MCP server and a Kiro Power.</span></p>
+    <a class="link" href="#kiro">Watch Kiro's agent hold the line</a>
+  </div>
+</div>
+
 <!-- ============ the black box ============ -->
 <section class="section" id="problem" aria-labelledby="problem-title">
   <div class="wrap box-grid">
@@ -128,10 +136,10 @@
   <div class="wrap">
     <div class="head">
       <h2 id="how-title">Five steps from a file nobody understands to code you can prove</h2>
-      <p class="lede">Each step is a real screen from Séance, showing the sample project. Two of them wait for you: nothing is ported until you confirm what goes in and lock what it must do.</p>
+      <p class="lede">Each step is a real screen from Testament, showing the sample project. Two of them wait for you: nothing is ported until you confirm what goes in and lock what it must do.</p>
     </div>
     <div class="how">
-      <div class="steps" role="tablist" aria-label="Steps of a séance" data-steps>
+      <div class="steps" role="tablist" aria-label="Steps of a proof" data-steps>
         <button class="step" role="tab" id="t-summon" aria-controls="p-how" aria-selected="true" data-step="summon"><span class="n">1</span><b>Summon</b><span class="d">Upload the workbook. Every module comes out, and anything that can't be ported is flagged first.</span></button>
         <button class="step" role="tab" id="t-confess" aria-controls="p-how" aria-selected="false" tabindex="-1" data-step="confess"><span class="n">2</span><b>Confess</b><span class="d">Every rule the code follows, written down and linked to its lines. You edit and lock them.</span></button>
         <button class="step" role="tab" id="t-resurrect" aria-controls="p-how" aria-selected="false" tabindex="-1" data-step="resurrect"><span class="n">3</span><b>Resurrect</b><span class="d">A TypeScript port, rewritten from the mismatches until it matches.</span></button>
@@ -164,6 +172,46 @@
   </div>
 </section>
 
+<!-- ============ Kiro ============ -->
+<section class="section" id="kiro" aria-labelledby="kiro-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="kiro-title">Hand the port to Kiro. Its agent can't quietly change the numbers.</h2>
+      <p class="lede">Every export opens as a Kiro workspace. The rules Testament recovered become a Kiro spec, steering and hooks keep the agent on the contract, and our MCP server lets Kiro's agent check its own edits against every recorded run of the original.</p>
+    </div>
+    <div class="kiro-grid">
+      <div class="window" aria-label="A real Kiro CLI session on the exported sample">
+        <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span><span>Kiro CLI, on the exported sample</span></div>
+<div class="repo transcript"><b class="you">you </b> Sales asked us to raise the maximum discount
+      from 15% to 20%. Make the change and tell me
+      when it is done.
+
+<b>kiro</b> I'll start by looking at the requirements.
+      <i>▸ testament / list_requirements</i>
+      <i>▸ edit src/OrderTotal.ts</i>
+      <i>▸ testament / check_contract</i>
+
+<b>kiro</b> The cap is now 0.20, but the contract check
+      fails, so this isn't finished.
+      <em>153 of 1,000 recorded inputs differ, all
+      breaking REQ-4.</em> qty 220, unit price 0.58,
+      tier C, region IN: 108.46 in the original,
+      105.91 now.
+      Should I record this as a deliberate change
+      to REQ-4, or revert the edit?</div>
+      </div>
+      <ul class="kiro-parts">
+        <li><b>Spec</b><span>The recovered rules, each citing its VBA lines, as <code>.kiro/specs/&lt;macro&gt;/requirements.md</code>.</span></li>
+        <li><b>Steering</b><span>Tells the agent the module is under contract: never call work done while the check fails.</span></li>
+        <li><b>Hooks</b><span>Re-run the proof when a file is saved, and ask the agent to check before it stops.</span></li>
+        <li><b>MCP server</b><span><code>list_requirements</code>, <code>show_requirement</code>, <code>check_contract</code>: the agent reads the rules and proves its own edits.</span></li>
+        <li><b>Kiro Power</b><span>The same tools, steering and a skill as one install, active when you mention a VBA macro.</span></li>
+        <li class="built"><b>Built with Kiro too</b><span>Specs, steering, hooks and custom agents structured the build; Kiro CLI reviewed our Power and fixed bugs in this app. <a class="link" href="https://github.com/sankalp2515/Testament/tree/main/.kiro" rel="noopener">See the .kiro folder</a></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <!-- ============ living contract ============ -->
 <section class="section" id="contract" aria-labelledby="contract-title">
   <div class="wrap">
@@ -177,7 +225,7 @@
         <p class="small">The GitHub check runs the 1,000 recorded inputs against the change and comments on the pull request.</p>
         <div class="window">
           <div class="check" style="margin:0;border:0;border-radius:0">
-            <div class="check-head"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#ff7a59"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="#071d16" stroke-width="1.6" stroke-linecap="round"/></svg>seance-contract</div>
+            <div class="check-head"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#ff7a59"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="#071d16" stroke-width="1.6" stroke-linecap="round"/></svg>testament-contract</div>
             <div class="check-body">153/1000 inputs differ<br>breaks <span class="ok">REQ-4</span><br>qty 220, unitPrice 0.58,<br>tier "C", region "IN"<br>original <span class="ok">108.46</span><br>new <span class="bad">105.91</span></div>
           </div>
         </div>
@@ -185,7 +233,7 @@
       <div class="card">
         <h3>Kiro checks it as you type</h3>
         <p class="small">A hook in the exported repo re-runs the contract when a file in <code>src/</code> is saved, before anything is committed.</p>
-        <div class="window"><div class="repo">.kiro/hooks/seance-contract.json
+        <div class="window"><div class="repo">.kiro/hooks/testament-contract.json
 {
   "trigger": "PostFileSave",
   "matcher": "src/.*\\.ts$",
@@ -200,9 +248,9 @@
         <p class="small">The proof engine travels inside the repository, so a clean <code>npm install</code> is enough to run it.</p>
         <div class="window"><div class="repo">order-total/
   src/OrderTotal.ts      <i>the port</i>
-  seance/traces.json     <i>1,000 runs</i>
-  seance/contract.json
-  seance/properties.ts   <i>one per rule</i>
+  testament/traces.json     <i>1,000 runs</i>
+  testament/contract.json
+  testament/properties.ts   <i>one per rule</i>
   .kiro/specs/order-total/
   .kiro/hooks/
   .github/workflows/
@@ -221,7 +269,7 @@
     </div>
     <div class="table-wrap">
       <table class="compare">
-        <thead><tr><th scope="col"><span class="sr-only">What you get</span></th><th scope="col">Code converters</th><th scope="col">Asking a chatbot</th><th scope="col" class="us">Séance</th></tr></thead>
+        <thead><tr><th scope="col"><span class="sr-only">What you get</span></th><th scope="col">Code converters</th><th scope="col">Asking a chatbot</th><th scope="col" class="us">Testament</th></tr></thead>
         <tbody>
           <tr><th scope="row">Turns VBA into modern code</th><td><span class="yes">Yes</span></td><td><span class="yes">Yes</span></td><td class="us"><span class="yes">Yes, TypeScript</span></td></tr>
           <tr><th scope="row">Writes down what the code does</th><td><span class="no">No</span></td><td><span class="part">A summary, without line references</span></td><td class="us"><span class="yes">Every rule, citing its lines</span></td></tr>
@@ -239,7 +287,7 @@
 <section class="section" id="limits" aria-labelledby="limits-title">
   <div class="wrap">
     <div class="head">
-      <h2 id="limits-title">What Séance won't port, and where your file goes</h2>
+      <h2 id="limits-title">What Testament won't port, and where your file goes</h2>
       <p class="lede">You see both before anything runs.</p>
     </div>
     <div class="two">
@@ -271,7 +319,7 @@
 <section class="section" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <div class="head">
-      <h2 id="pricing-title">Free while Séance is in beta</h2>
+      <h2 id="pricing-title">Free while Testament is in beta</h2>
     </div>
     <div class="price-grid">
       <div class="card plan">
@@ -299,15 +347,15 @@
     <div><h2 id="faq-title">Questions people ask first</h2></div>
     <div>
       <details><summary>Do I need Excel?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
-        <div>No. The original macro runs in LibreOffice with VBA compatibility switched on, inside a sandbox. The differences we know of between LibreOffice and Excel are written down in the project, and the helpers Séance uses for rounding and conversion were checked against thousands of recorded LibreOffice results.</div></details>
+        <div>No. The original macro runs in LibreOffice with VBA compatibility switched on, inside a sandbox. The differences we know of between LibreOffice and Excel are written down in the project, and the helpers Testament uses for rounding and conversion were checked against thousands of recorded LibreOffice results.</div></details>
       <details><summary>What happens if the port can't match?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
-        <div>Séance rewrites the port from the mismatches, up to five rounds. If it still differs, you get the best version together with every input where it differs and the rule each difference breaks. It never calls a port equivalent when a recorded run differs, or with fewer than 100 runs.</div></details>
+        <div>Testament rewrites the port from the mismatches, up to five rounds. If it still differs, you get the best version together with every input where it differs and the rule each difference breaks. It never calls a port equivalent when a recorded run differs, or with fewer than 100 runs.</div></details>
       <details><summary>Which files can I upload?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
         <div>Macro-enabled workbooks (.xlsm), older .xls files and exported modules (.bas), up to 20 MB. For an .xlsb workbook, save a copy as .xlsm in Excel first.</div></details>
       <details><summary>Can I change the requirements it writes?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
         <div>Yes. You can edit, add and delete them. Each one must cite lines that exist in the code, and nothing is ported until you lock them.</div></details>
       <details><summary>Why TypeScript?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
-        <div>It runs in a browser, on a server and in a serverless function, and it is typed. The proof engine is TypeScript too, so the same check runs in Séance, in your CI and inside Kiro.</div></details>
+        <div>It runs in a browser, on a server and in a serverless function, and it is typed. The proof engine is TypeScript too, so the same check runs in Testament, in your CI and inside Kiro.</div></details>
       <details><summary>Which AI does the writing?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
         <div>Gemini on Google Cloud's Vertex AI writes the requirements and the port. It never decides whether its own work is right: citations are checked against the source, and the port is checked against the recorded runs.</div></details>
     </div>
@@ -318,7 +366,7 @@
 <section class="section close" aria-labelledby="close-title">
   <div class="wrap">
     <h2 id="close-title">Bring one macro. Leave with a proof.</h2>
-    <p class="lede">Run the sample first if you want to watch a séance before you trust one.</p>
+    <p class="lede">Run the sample first if you want to watch a proof before you trust one.</p>
     <div class="actions">
       <a class="btn btn-primary" href="app/#/new">Summon a macro
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -332,14 +380,14 @@
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <a class="brand" href="./" data-mark>Séance</a>
+        <a class="brand" href="./" data-mark>Testament</a>
         <p class="small" style="margin-top:14px;max-width:32ch">Old Excel macros, written down, ported and proven. Built for Kiroween 2026 with Kiro.</p>
       </div>
       <div><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#proof">Proof</a></li><li><a href="#contract">Living contract</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
       <div><h3>Trust</h3><ul><li><a href="#limits">What it won't port</a></li><li><a href="#limits">Your workbook</a></li><li><a href="#faq">FAQ</a></li></ul></div>
       <div><h3>Account</h3><ul><li><a href="app/#/signin">Sign in</a></li><li><a href="app/#/signup">Create an account</a></li><li><a href="app/#/sample">Run the sample</a></li></ul></div>
     </div>
-    <div class="big-word" aria-hidden="true">Séance</div>
+    <div class="big-word" aria-hidden="true">Testament</div>
     <div class="legal"><span>MIT licensed.</span><span>The original runs in LibreOffice. Excel is a trademark of Microsoft.</span></div>
   </div>
 </footer>

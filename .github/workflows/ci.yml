@@ -25,12 +25,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Vendored runtime and sandbox bundle are up to date
         run: |
-          pnpm --filter @seance/infra build:vendor
+          pnpm --filter @testament/infra build:vendor
           git diff --exit-code -- services/pipeline/src/vendor.generated.ts services/pipeline/src/sandbox-engine.generated.ts
       - run: pnpm -r typecheck
       - run: pnpm -r test
       - name: The sample's living contract holds
-        run: pnpm --filter @seance/contract-action check
+        run: pnpm --filter @testament/contract-action check
   extractor:
     name: extractor (Python)
     runs-on: ubuntu-latest

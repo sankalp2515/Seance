@@ -4,8 +4,8 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { checkEquivalence, explainMismatch, parseContract, type Contract, type GoldenTrace, type RequirementProperty, type Value } from "@seance/engine";
-import { loadPort, loadProperties, named, PortLoadError } from "@seance/pipeline";
+import { checkEquivalence, explainMismatch, parseContract, type Contract, type GoldenTrace, type RequirementProperty, type Value } from "@testament/engine";
+import { loadPort, loadProperties, named, PortLoadError } from "@testament/pipeline";
 
 export interface Manifest {
   name: string;
@@ -39,9 +39,9 @@ export interface CheckResult {
   byRequirement: { id: string | null; text: string | null; count: number }[];
 }
 
-/** Monorepo convenience: relative imports of the engine sources mean "@seance/engine". */
+/** Monorepo convenience: relative imports of the engine sources mean "@testament/engine". */
 export function normaliseEngineImports(code: string): string {
-  return code.replace(/from\s+["'](?:\.\.?\/)+(?:[\w-]+\/)*engine\/src\/[\w-]+\.js["']/g, 'from "@seance/engine"');
+  return code.replace(/from\s+["'](?:\.\.?\/)+(?:[\w-]+\/)*engine\/src\/[\w-]+\.js["']/g, 'from "@testament/engine"');
 }
 
 export interface CheckInput {
@@ -141,13 +141,13 @@ export function loadManifest(path: string): { dir: string; manifest: Manifest } 
   return { dir: dirname(resolve(path)), manifest };
 }
 
-/** Find the seance.json whose `module` is this file, searching upward from it. */
+/** Find the testament.json whose `module` is this file, searching upward from it. */
 export function manifestForModule(modulePath: string, stopAt = process.cwd()): string | null {
   const abs = resolve(modulePath);
   let dir = dirname(abs);
   const stop = resolve(stopAt);
   for (;;) {
-    const m = join(dir, "seance.json");
+    const m = join(dir, "testament.json");
     if (existsSync(m)) {
       const { manifest } = loadManifest(m);
       if (resolve(dir, manifest.module) === abs) return m;

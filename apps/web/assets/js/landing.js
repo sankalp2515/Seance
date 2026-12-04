@@ -55,7 +55,7 @@ const PANELS = {
     </div>`,
   contract: () => `
     <div class="window">${bar("Contract", "order-total")}
-      <div class="check"><div class="check-head"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#c6f36b"/><path d="M4.8 8.2l2.2 2.2 4.2-4.6" fill="none" stroke="#071d16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>seance-contract passed</div>
+      <div class="check"><div class="check-head"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#c6f36b"/><path d="M4.8 8.2l2.2 2.2 4.2-4.6" fill="none" stroke="#071d16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>testament-contract passed</div>
         <div class="check-body">1000/1000 recorded inputs match the original<br>4 requirement properties hold on every run</div></div>
       <table class="tbl" aria-label="What the export contains">
         <tbody>

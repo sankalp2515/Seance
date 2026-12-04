@@ -49,10 +49,10 @@ describe("Kiro Power docs match what the MCP server and engine really do", () =>
   });
 
   it("forbids hand-editing both record files the server's advice protects", () => {
-    expect(mcpSource).toContain("Do not edit seance/traces.json or seance/contract.json");
+    expect(mcpSource).toContain("Do not edit testament/traces.json or testament/contract.json");
     for (const doc of [steering, skill]) {
-      expect(doc).toContain("seance/traces.json");
-      expect(doc).toContain("seance/contract.json");
+      expect(doc).toContain("testament/traces.json");
+      expect(doc).toContain("testament/contract.json");
     }
   });
 

@@ -5,7 +5,7 @@
  * Pipeline: extract → scan → (await confirm) → trace → confess → (await lock) → resurrect → prove.
  */
 import { randomUUID } from "node:crypto";
-import type { Contract } from "@seance/engine";
+import type { Contract } from "@testament/engine";
 import { confirmContract, type CellMap } from "../infer.js";
 import { applyEdit, lockedRequirements, type RequirementEdit, type RequirementItem, type Span } from "../requirements.js";
 import type { Blobs, Item, Queue, Table, Workflow } from "./table.js";
@@ -115,7 +115,7 @@ export class Platform {
     }
     if (kind === "runs") {
       const all = await this.d.table.increment("GLOBAL", `RATE#runs#${bucket}`, "count", 1, Math.floor(t / 1000) + window * 2);
-      if (all > LIMITS.runsPerDayGlobal) throw new LimitError("Séance has reached today's run limit for everyone. Try again tomorrow.");
+      if (all > LIMITS.runsPerDayGlobal) throw new LimitError("Testament has reached today's run limit for everyone. Try again tomorrow.");
     }
   }
 

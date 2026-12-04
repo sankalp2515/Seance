@@ -1,6 +1,6 @@
 # VBA semantics: what is verified, and against what
 
-Séance's oracle runs the original macro in LibreOffice's VBA mode (`Option VBASupport 1`). LibreOffice is a stand-in for Excel, so every helper in `@seance/engine` is pinned to recorded LibreOffice outputs, and this page lists what has and has not been confirmed in Excel itself.
+Testament's oracle runs the original macro in LibreOffice's VBA mode (`Option VBASupport 1`). LibreOffice is a stand-in for Excel, so every helper in `@testament/engine` is pinned to recorded LibreOffice outputs, and this page lists what has and has not been confirmed in Excel itself.
 
 Fixtures: `packages/engine/test/fixtures/vba-helpers.lo.json` (3,175 calls), recorded by `packages/engine/scripts/record_lo_fixtures.py`.
 

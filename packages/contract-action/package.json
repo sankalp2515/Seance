@@ -1,8 +1,8 @@
 {
-  "name": "@seance/contract-action",
+  "name": "@testament/contract-action",
   "version": "0.1.0",
   "private": true,
-  "description": "seance-contract: re-run the Séance proof on every change and name the requirement a change breaks.",
+  "description": "testament-contract: re-run the Testament proof on every change and name the requirement a change breaks.",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -11,8 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@seance/engine": "workspace:*",
-    "@seance/pipeline": "workspace:*"
+    "@testament/engine": "workspace:*",
+    "@testament/pipeline": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "22.10.2",

@@ -4,5 +4,5 @@ import { defineConfig } from "vitest/config";
 
 const at = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 export default defineConfig({
-  resolve: { alias: { "@seance/engine": at("../engine/src/index.ts"), "@seance/pipeline": at("../../services/pipeline/src/index.ts") } },
+  resolve: { alias: { "@testament/engine": at("../engine/src/index.ts"), "@testament/pipeline": at("../../services/pipeline/src/index.ts") } },
 });

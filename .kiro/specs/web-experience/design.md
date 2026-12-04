@@ -39,7 +39,7 @@ Every view calls `setTitle()` and `focusMain()` (moves focus to the `h1`) so a r
 ## 3. Auth and guest session
 
 - `requireAuth(next)` (main.js): if signed in, continue. Otherwise it shows a "Opening a guest session…" status and calls `auth.startGuest()`. If that fails, the target hash and the error are put in `sessionStorage` and the user goes to `#/signin`. So nobody has to sign up (README promise).
-- `startGuest()` (auth.js) does `POST {apiUrl}/guest` and keeps the returned access and refresh tokens. The guest flag and refresh token are saved to `localStorage` under `seance-auth`; the access token stays in memory.
+- `startGuest()` (auth.js) does `POST {apiUrl}/guest` and keeps the returned access and refresh tokens. The guest flag and refresh token are saved to `localStorage` under `testament-auth`; the access token stays in memory.
 - `signIn`, `signUp`, `confirm`, `resend` call Cognito `InitiateAuth` (USER_PASSWORD_AUTH), `SignUp`, `ConfirmSignUp`, `ResendConfirmationCode` directly. Cognito error codes map to plain messages in `FRIENDLY`.
 - `token()` returns the in-memory token, or refreshes with `REFRESH_TOKEN_AUTH` when expired (60 s early). If refresh fails it signs out and returns `null`.
 - Sign-up from a guest session signs the guest out first, then asks for the email code. After confirm, the stored password (kept in `sessionStorage` for that one step) signs the user in.
@@ -50,7 +50,7 @@ Note: the sign-up password is held in `sessionStorage` between the sign-up and c
 
 ## 4. API client
 
-`request(method, path, {body, raw})` in api.js adds `authorization: Bearer <token>`, sends JSON, and throws `ApiError(status, message)`. Network failure gives status 0 with "Can't reach Séance. Check your connection and try again." Server messages come from `{error}` in the response body.
+`request(method, path, {body, raw})` in api.js adds `authorization: Bearer <token>`, sends JSON, and throws `ApiError(status, message)`. Network failure gives status 0 with "Can't reach Testament. Check your connection and try again." Server messages come from `{error}` in the response body.
 
 Calls: `list`, `get`, `create`, `start`, `artifact` (404 returns `null`), `confirm` (contract), `edit` (requirement edits, returns items), `lock`, `exportZip`, `github`, `remove`. `upload()` posts to the presigned S3 form with `XMLHttpRequest` for progress.
 
@@ -86,7 +86,7 @@ Placement differs from the requirements: contract confirmation is rendered in th
 
 ## 7. Theming
 
-`tokens.css` defines light tokens on `:root` and dark tokens on `:root[data-theme="dark"]`. `theme-init.js` runs in `<head>` before paint: light by default, a saved `seance-theme` choice wins. `site.js` toggles `data-theme`, saves the choice, updates the button's `aria-label`, and fires a `themechange` event. Two `theme-color` meta tags follow the OS scheme.
+`tokens.css` defines light tokens on `:root` and dark tokens on `:root[data-theme="dark"]`. `theme-init.js` runs in `<head>` before paint: light by default, a saved `testament-theme` choice wins. `site.js` toggles `data-theme`, saves the choice, updates the button's `aria-label`, and fires a `themechange` event. Two `theme-color` meta tags follow the OS scheme.
 
 The app does not read `prefers-color-scheme` for its own default. Contrast has not been measured (task 9.7).
 

@@ -6,7 +6,7 @@
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { parseContract, type GoldenTrace } from "@seance/engine";
+import { parseContract, type GoldenTrace } from "@testament/engine";
 import { budgeted, confess, modelFromEnv, providerFromEnv, resurrect, TokenBudget, type Extraction } from "../src/index.js";
 
 const at = (p: string) => fileURLToPath(new URL(`../${p}`, import.meta.url));

@@ -18,10 +18,10 @@ describe("Kiro Power (kiro-power/)", () => {
   });
 
   it("registers the MCP server this package ships, by its bin name", () => {
-    const s = JSON.parse(power("mcp.json")).mcpServers.seance;
+    const s = JSON.parse(power("mcp.json")).mcpServers.testament;
     expect(s.type).toBe("stdio");
-    expect(s.args).toContain("seance-mcp");
-    expect(vendor).toContain('"seance-mcp": "./mcp.js"');
+    expect(s.args).toContain("testament-mcp");
+    expect(vendor).toContain('"testament-mcp": "./mcp.js"');
   });
 
   it("documents exactly the tools the server exposes", () => {

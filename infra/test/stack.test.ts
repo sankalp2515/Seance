@@ -11,7 +11,7 @@ let prod: Template;
 let bedrock: Template;
 const AUD = "//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/seance/providers/aws";
 beforeAll(() => {
-  const code = mkdtempSync(join(tmpdir(), "seance-code-"));
+  const code = mkdtempSync(join(tmpdir(), "testament-code-"));
   writeFileSync(join(code, "index.mjs"), "export const api = () => ({});");
   const make = (stage: "dev" | "prod", provider: "vertex" | "bedrock" = "vertex") =>
     Template.fromStack(

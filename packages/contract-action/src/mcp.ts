@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * seance-mcp: an MCP server (stdio) for the Kiro agent working inside an exported repository.
+ * testament-mcp: an MCP server (stdio) for the Kiro agent working inside an exported repository.
  * It lets the agent ask what the macro does and check its own edits against the recorded runs of the
  * original before it reports a change as done.
  *
@@ -12,7 +12,7 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { parseContract } from "@seance/engine";
+import { parseContract } from "@testament/engine";
 import { checkManifest, loadManifest } from "./check.js";
 import { terminal } from "./report.js";
 
@@ -23,7 +23,7 @@ function findManifests(dir: string, out: string[] = [], depth = 0): string[] {
   for (const name of readdirSync(dir)) {
     if (name === "node_modules" || name.startsWith(".") || name === "dist") continue;
     const p = join(dir, name);
-    if (name === "seance.json") out.push(p);
+    if (name === "testament.json") out.push(p);
     else if (statSync(p).isDirectory()) findManifests(p, out, depth + 1);
   }
   return out;
@@ -78,7 +78,7 @@ const text = (t: string, isError = false) => ({ content: [{ type: "text", text: 
 
 export function callTool(root: string, name: string, args: Record<string, unknown>) {
   const all = rules(root);
-  if (!all.length) return text("No seance.json was found in this repository, so there is no contract to check.", true);
+  if (!all.length) return text("No testament.json was found in this repository, so there is no contract to check.", true);
   if (name === "list_requirements") {
     return text(all.map((x) => x.rules.map((r) => `${r.id} (${r.citation}): ${r.text}`).join("\n")).join("\n\n"));
   }
@@ -98,7 +98,7 @@ export function callTool(root: string, name: string, args: Record<string, unknow
     const detail = results.flatMap((r) =>
       r.failures.slice(0, 3).map((f) => `- ${f.requirementId ?? "unexplained"}${f.requirementText ? ` (${f.requirementText})` : ""}: inputs ${JSON.stringify(f.inputs)}, original ${JSON.stringify(f.expected)}, now ${JSON.stringify(f.actual)}`),
     );
-    const advice = ok ? "" : "\n\nFix the module so it matches the original again. Do not edit seance/traces.json or seance/contract.json: they are the record of what the original macro does.";
+    const advice = ok ? "" : "\n\nFix the module so it matches the original again. Do not edit testament/traces.json or testament/contract.json: they are the record of what the original macro does.";
     return text(results.map(terminal).join("\n") + (detail.length ? `\n\nFirst failures:\n${detail.join("\n")}` : "") + advice, !ok);
   }
   return text(`Unknown tool ${name}.`, true);
@@ -115,7 +115,7 @@ export function handle(root: string, msg: Msg): Record<string, unknown> | null {
       return reply({
         protocolVersion: typeof msg.params?.protocolVersion === "string" ? msg.params.protocolVersion : "2025-06-18",
         capabilities: { tools: {} },
-        serverInfo: { name: "seance-contract", version: VERSION },
+        serverInfo: { name: "testament-contract", version: VERSION },
         instructions: "This repository's module is a port of an Excel VBA macro, held to the recorded behaviour of the original. Use check_contract after every change.",
       });
     case "ping":
@@ -159,4 +159,4 @@ export function serve(root = process.cwd()) {
   });
 }
 
-if (process.argv[1] && /seance-mcp|mcp\.(js|ts)$/.test(process.argv[1])) serve();
+if (process.argv[1] && /testament-mcp|mcp\.(js|ts)$/.test(process.argv[1])) serve();

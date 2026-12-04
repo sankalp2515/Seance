@@ -4,7 +4,7 @@ Run with LibreOffice's bundled Python (from the repo root):
   "C:/Program Files/LibreOffice/program/python.exe" packages/engine/scripts/record_lo_fixtures.py
 
 Writes test/fixtures/vba-helpers.lo.json and test/fixtures/order-pricing.traces.json.
-Reads test/fixtures/order-pricing.inputs.json (made by `pnpm --filter @seance/engine gen:inputs`).
+Reads test/fixtures/order-pricing.inputs.json (made by `pnpm --filter @testament/engine gen:inputs`).
 Uses the same mechanics as spikes/lo_vba_spike.py: named pipe, private profile, injected module.
 """
 import json
@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FIX = os.path.join(HERE, "..", "test", "fixtures")
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 PROFILE = os.path.join(REPO, "spikes", "out", "lo-profile-fixtures")
-PIPE = "seance_fixtures"
+PIPE = "testament_fixtures"
 
 HELPERS = """Option VBASupport 1
 Option Explicit

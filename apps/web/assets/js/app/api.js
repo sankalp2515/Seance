@@ -1,4 +1,4 @@
-// The Séance HTTP API (services/pipeline/src/platform/api.ts). Every call carries the Cognito access token.
+// The Testament HTTP API (services/pipeline/src/platform/api.ts). Every call carries the Cognito access token.
 import { CONFIG } from "./config.js";
 import { token } from "./auth.js";
 
@@ -17,7 +17,7 @@ async function request(method, path, { body, raw = false } = {}) {
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     });
   } catch {
-    throw new ApiError(0, "Can't reach Séance. Check your connection and try again.");
+    throw new ApiError(0, "Can't reach Testament. Check your connection and try again.");
   }
   if (raw && res.ok) return res;
   const text = await res.text();

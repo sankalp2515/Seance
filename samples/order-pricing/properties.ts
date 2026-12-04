@@ -1,6 +1,6 @@
 // Per-requirement properties for Pricing.OrderTotal. Each holds on every recorded run of the
 // original macro (checked by the pipeline and the contract tests).
-import { vbaRound } from "@seance/engine";
+import { vbaRound } from "@testament/engine";
 
 const TAX: Record<string, number> = { EU: 0.2, US: 0.07 };
 const CENT = 0.0100001;

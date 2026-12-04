@@ -1,10 +1,10 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "seance-contract",
+  "name": "testament-contract",
   "version": "1.0.0",
   "description": "Keep a port of a legacy Excel VBA macro provably equal to the original: read the recovered rules, see the VBA lines each rule came from, and check every edit against the recorded runs of the original before calling work done.",
-  "author": { "name": "Séance contributors" },
-  "keywords": ["vba", "macro", "excel", "legacy", "port", "equivalence", "contract", "golden master", "seance"],
-  "repository": "https://github.com/sankalp2515/Seance",
+  "author": { "name": "Testament contributors" },
+  "keywords": ["vba", "macro", "excel", "legacy", "port", "equivalence", "contract", "golden master", "testament"],
+  "repository": "https://github.com/sankalp2515/Testament",
   "license": "MIT"
 }

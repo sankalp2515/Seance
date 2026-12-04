@@ -39,9 +39,9 @@ Done means verified by reading the file named. Nothing here was run in a browser
 ## 7. Prove (R2.4) and security of the client
 - [x] 7.1 Verdict, matched / N, meter, domain and seed — `main.js` (`stageProve`)
 - [x] 7.2 Mismatch table with inputs, original, port and suspect requirement ids — `main.js` (`stageProve`)
-- [ ] 7.3 "Run the séance" action and a live match meter while the step runs (needs a progress field from the API; today the report shows only when the step is done)
+- [ ] 7.3 "Run the proof" action and a live match meter while the step runs (needs a progress field from the API; today the report shows only when the step is done)
 - [ ] 7.4 Mismatch rows link to the requirement (open Confess with that requirement highlighted)
-- [x] 7.5 Remove the sign-up password from `sessionStorage` (`viewSignUp`, `viewConfirm`); sign in another way after confirm, or ask for the password again. Done: `viewSignUp` stores only the email; `viewConfirm` goes to `#/signin` after confirm; `viewSignIn` prefills the email from `seance-email` and clears it
+- [x] 7.5 Remove the sign-up password from `sessionStorage` (`viewSignUp`, `viewConfirm`); sign in another way after confirm, or ask for the password again. Done: `viewSignUp` stores only the email; `viewConfirm` goes to `#/signin` after confirm; `viewSignIn` prefills the email from `testament-email` and clears it
 
 ## 8. Contract (R2.5)
 - [x] 8.1 Zip download — `main.js` (`stageContract`, `api.exportZip`)

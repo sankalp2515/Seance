@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * seance-contract [--root dir] [--manifest seance.json ...] [--module path/to/Port.ts]
+ * testament-contract [--root dir] [--manifest testament.json ...] [--module path/to/Port.ts]
  *
  * With --module (the Kiro on-save hook), checks the manifest that owns that module.
- * Otherwise checks every manifest given, or every seance.json under the current directory.
+ * Otherwise checks every manifest given, or every testament.json under the current directory.
  * In GitHub Actions it writes a step summary and a sticky PR comment, and exits 1 on any failure.
  */
 import { appendFileSync, readdirSync, statSync } from "node:fs";
@@ -17,7 +17,7 @@ function findManifests(dir: string, out: string[] = [], depth = 0): string[] {
   for (const name of readdirSync(dir)) {
     if (name === "node_modules" || name.startsWith(".") || name === "dist") continue;
     const p = join(dir, name);
-    if (name === "seance.json") out.push(p);
+    if (name === "testament.json") out.push(p);
     else if (statSync(p).isDirectory()) findManifests(p, out, depth + 1);
   }
   return out;
@@ -37,14 +37,14 @@ export async function main(argv: string[]): Promise<number> {
   if (module) {
     const m = manifestForModule(resolve(root, module), root);
     if (!m) {
-      console.log(`seance-contract: ${module} is not under a Séance contract; nothing to check.`);
+      console.log(`testament-contract: ${module} is not under a Testament contract; nothing to check.`);
       return 0;
     }
     manifests.push(m);
   }
   if (!manifests.length) manifests.push(...findManifests(root));
   if (!manifests.length) {
-    console.error("seance-contract: no seance.json found.");
+    console.error("testament-contract: no testament.json found.");
     return 2;
   }
 
@@ -57,11 +57,11 @@ export async function main(argv: string[]): Promise<number> {
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
     const pr = prFromEvent();
     const token = process.env.GITHUB_TOKEN;
-    if (pr && token && (failed || process.env.SEANCE_COMMENT_ON_PASS === "true")) {
+    if (pr && token && (failed || process.env.TESTAMENT_COMMENT_ON_PASS === "true")) {
       try {
         await upsertComment(pr, md, token);
       } catch (e) {
-        console.error(`seance-contract: could not comment on the PR: ${e instanceof Error ? e.message : String(e)}`);
+        console.error(`testament-contract: could not comment on the PR: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
   }

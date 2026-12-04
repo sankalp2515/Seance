@@ -6,7 +6,7 @@
       "description": "Engine code is property-tested: re-run its proofs whenever it changes.",
       "trigger": "PostFileSave",
       "matcher": "packages/engine/src/.*\\.ts$",
-      "action": { "type": "command", "command": "npx -y pnpm@9.15.4 --filter @seance/engine test" },
+      "action": { "type": "command", "command": "npx -y pnpm@9.15.4 --filter @testament/engine test" },
       "timeout": 120,
       "enabled": true
     },
@@ -15,7 +15,7 @@
       "description": "Living contract: a saved port is re-checked against its 1,000 golden traces and names the requirement it breaks.",
       "trigger": "PostFileSave",
       "matcher": "samples/.*/port/.*\\.ts$",
-      "action": { "type": "command", "command": "npx -y pnpm@9.15.4 --filter @seance/contract-action check" },
+      "action": { "type": "command", "command": "npx -y pnpm@9.15.4 --filter @testament/contract-action check" },
       "timeout": 120,
       "enabled": true
     },
@@ -24,7 +24,7 @@
       "description": "Pipeline and platform code: run its tests (scripted model, no tokens spent).",
       "trigger": "PostFileSave",
       "matcher": "services/pipeline/src/.*\\.ts$",
-      "action": { "type": "command", "command": "npx -y pnpm@9.15.4 --filter @seance/pipeline test" },
+      "action": { "type": "command", "command": "npx -y pnpm@9.15.4 --filter @testament/pipeline test" },
       "timeout": 180,
       "enabled": true
     },

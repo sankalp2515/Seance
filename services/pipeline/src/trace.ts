@@ -1,4 +1,4 @@
-import { generateInputs, type Contract } from "@seance/engine";
+import { generateInputs, type Contract } from "@testament/engine";
 import type { Extraction } from "./extraction.js";
 import type { CellMap } from "./infer.js";
 

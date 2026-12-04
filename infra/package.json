@@ -1,8 +1,8 @@
 {
-  "name": "@seance/infra",
+  "name": "@testament/infra",
   "version": "0.1.0",
   "private": true,
-  "description": "Séance AWS stack (CDK): storage, queue, Step Functions pipeline, Lambdas, Cognito.",
+  "description": "Testament AWS stack (CDK): storage, queue, Step Functions pipeline, Lambdas, Cognito.",
   "license": "MIT",
   "type": "module",
   "scripts": {

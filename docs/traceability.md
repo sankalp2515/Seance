@@ -48,7 +48,7 @@ Status ✓ means the test was run and passed on Dec 3 2026: engine 41/41, extrac
 | R3.1 Lambda container image + identical local run | `docker build -t seance-runner services/runner` (753 MB); all runner tests pass inside it | ✓ local; not yet on Lambda |
 | R3.2 cold start measured, warm-up ping | local container: LibreOffice start 3.9–4.1 s cold, 0 ms warm (hack/08-build.md); prod pings every 5 min | ✓ local; Lambda figure after deploy |
 
-## confess-resurrect (services/pipeline) — `pnpm --filter @seance/pipeline test`
+## confess-resurrect (services/pipeline) — `pnpm --filter @testament/pipeline test`
 | Req | Test | Status |
 |---|---|---|
 | R1.1 propose contract from params, code, validation, samples | pipeline.test.ts › proposes typed inputs…; maps a Sub's cell reads and writes | ✓ |
@@ -62,7 +62,7 @@ Status ✓ means the test was run and passed on Dec 3 2026: engine 41/41, extrac
 | R3.4 best version shown with its mismatches | stops at 5 rounds and returns the best version… | ✓ |
 | R4.1 token cap per project, clear stop | R4 cost control; platform › stops at the project's token budget | ✓ |
 
-## platform — `pnpm --filter @seance/pipeline test` (api.test, platform.test) and `pnpm --filter @seance/infra test` (stack.test)
+## platform — `pnpm --filter @testament/pipeline test` (api.test, platform.test) and `pnpm --filter @testament/infra test` (stack.test)
 | Req | Test | Status |
 |---|---|---|
 | R1.1 Cognito sign-in for project routes | api.test › health is public; everything else needs a token; stack.test › Cognito email sign-in. Production verifier: aws-jwt-verify (access tokens) | ✓ (live Cognito untested until deploy) |
@@ -74,7 +74,7 @@ Status ✓ means the test was run and passed on Dec 3 2026: engine 41/41, extrac
 | R3.2 uploads deleted within 24 h; traces synthetic only | stack.test › uploads expire after 1 day | ✓ synth |
 | R4.1 CDK, one deploy per stage | stack.test › prod retains data, dev cleans up; vertex default: fixed step role, keyless WIF config, no Bedrock rights; bedrock switch | ✓ synth (offline); first deploy waits on IAM permissions for the deploying user |
 
-## living-contract — `pnpm --filter @seance/contract-action test`
+## living-contract — `pnpm --filter @testament/contract-action test`
 | Req | Test | Status |
 |---|---|---|
 | R1.1 export: module, form schema, traces, contract, spec, property tests, workflow, README, LICENSE | export.test.ts › contains the port, spec, traces…; carries its own engine and checker…; manual: exported repo in a clean folder, `npm install && npm test && npm run contract` green, removing the cap fails naming REQ-4 | ✓ (form *app* waits for the frontend; form schema included) |
@@ -82,4 +82,4 @@ Status ✓ means the test was run and passed on Dec 3 2026: engine 41/41, extrac
 | R2.1 on PR, run golden traces + properties | contract.test.ts › passes for the faithful port | ✓ |
 | R2.2 fail and comment with requirement, input, old vs new | removes the 15% cap…; GitHub integration (sticky comment) | ✓ |
 | R2.3 acceptance: removing the 15% cap fails naming the cap requirement | contract.test.ts › acceptance (names REQ-4) | ✓ |
-| R3.1 Kiro hook re-runs the contract on save | export includes .kiro/hooks/seance-contract.json; repo hook command ran green | ✓ command; format matches kiro.dev/docs/hooks (version v1, PostFileSave, matcher, command action) |
+| R3.1 Kiro hook re-runs the contract on save | export includes .kiro/hooks/testament-contract.json; repo hook command ran green | ✓ command; format matches kiro.dev/docs/hooks (version v1, PostFileSave, matcher, command action) |

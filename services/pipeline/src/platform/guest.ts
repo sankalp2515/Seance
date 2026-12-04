@@ -1,5 +1,5 @@
 /**
- * Guest access: anyone can try Séance without signing up. Each guest is a real, isolated Cognito user
+ * Guest access: anyone can try Testament without signing up. Each guest is a real, isolated Cognito user
  * with a random password the server never reveals; the visitor only receives that user's tokens.
  *
  * Abuse controls (the model calls cost money):
@@ -51,7 +51,7 @@ export class GuestIssuer {
     const fromIp = await this.d.table.increment("GUEST", `IP#${ipKey}#${day}`, "count", 1, ttl);
     if (fromIp > GUEST_LIMITS.perIpPerDay) throw new LimitError("You've started several guest sessions today. Create a free account to continue.");
 
-    const email = `guest-${randomUUID()}@guest.seance.invalid`;
+    const email = `guest-${randomUUID()}@guest.testament.invalid`;
     // meets the pool policy (length, lowercase, digit); never leaves this function
     const password = `${randomBytes(24).toString("base64url")}a1`;
     await this.d.directory.createUser(email, password);

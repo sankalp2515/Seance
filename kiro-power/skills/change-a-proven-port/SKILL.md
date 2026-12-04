@@ -17,7 +17,7 @@ Edit the port under `src/`. Keep the `// REQ-n` tags on the lines that implement
 ## Step 4: Prove it
 Run `check_contract` again.
 - Pass: report the change and that all recorded runs still match. This covers the recorded inputs only.
-- Fail: read which rule broke and the failing input (up to three are shown), fix the port, and run it again. Do not loosen a property, edit `seance/traces.json` or `seance/contract.json`, or delete tests to make it pass.
+- Fail: read which rule broke and the failing input (up to three are shown), fix the port, and run it again. Do not loosen a property, edit `testament/traces.json` or `testament/contract.json`, or delete tests to make it pass.
 
 ## Step 5: Run the tests
 Run `npm test`. The same check runs in CI on every pull request.

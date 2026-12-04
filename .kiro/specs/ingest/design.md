@@ -1,7 +1,7 @@
 # Design: ingest (services/extractor + upload)
 
 ## Overview
-Ingest turns an uploaded workbook into a JSON description the rest of Séance can trust: VBA modules, procedures with typed parameters and line spans, sheet structure, and a coverage report saying which procedures can be ported and why others cannot. It runs as a Python container Lambda because oletools and openpyxl are the best tools for the job.
+Ingest turns an uploaded workbook into a JSON description the rest of Testament can trust: VBA modules, procedures with typed parameters and line spans, sheet structure, and a coverage report saying which procedures can be ported and why others cannot. It runs as a Python container Lambda because oletools and openpyxl are the best tools for the job.
 
 ## Architecture
 ```

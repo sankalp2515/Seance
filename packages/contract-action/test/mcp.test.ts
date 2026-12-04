@@ -5,11 +5,11 @@ import { callTool, handle, TOOLS } from "../src/mcp.js";
 const root = fileURLToPath(new URL("../../../samples/order-pricing/", import.meta.url));
 const textOf = (r: unknown) => (r as { content: { text: string }[] }).content[0]!.text;
 
-describe("seance-mcp (the Kiro agent's view of the contract)", () => {
+describe("testament-mcp (the Kiro agent's view of the contract)", () => {
   it("speaks MCP: initialize, tools/list, unknown methods", () => {
     const init = handle(root, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }) as { result: { capabilities: unknown; serverInfo: { name: string } } };
     expect(init.result.capabilities).toEqual({ tools: {} });
-    expect(init.result.serverInfo.name).toBe("seance-contract");
+    expect(init.result.serverInfo.name).toBe("testament-contract");
     const list = handle(root, { jsonrpc: "2.0", id: 2, method: "tools/list" }) as { result: { tools: { name: string }[] } };
     expect(list.result.tools.map((t) => t.name)).toEqual(TOOLS.map((t) => t.name));
     expect(handle(root, { jsonrpc: "2.0", method: "notifications/initialized" })).toBeNull();

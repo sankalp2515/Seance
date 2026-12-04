@@ -1,5 +1,5 @@
 # Requirements: engine-core (packages/engine)
-Introduction: the pure TypeScript heart of Séance. It models a macro's I/O contract, generates inputs, compares old and new outputs, and explains mismatches in terms of requirements. Covers scope items E4, E8 and the shared model for E3/E6/E9.
+Introduction: the pure TypeScript heart of Testament. It models a macro's I/O contract, generates inputs, compares old and new outputs, and explains mismatches in terms of requirements. Covers scope items E4, E8 and the shared model for E3/E6/E9.
 
 ## R1 Contract model
 User story: As the pipeline, I want one typed model of a macro's contract so every service agrees on inputs, outputs and requirements.

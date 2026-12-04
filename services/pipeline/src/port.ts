@@ -5,7 +5,7 @@
  * not the boundary: the realm is.
  */
 import ts from "typescript";
-import type { Candidate, Contract, Value } from "@seance/engine";
+import type { Candidate, Contract, Value } from "@testament/engine";
 import { createRealm, decode, encode, exportedFunctions, message } from "./sandbox.js";
 
 export class PortLoadError extends Error {
@@ -27,7 +27,7 @@ const FORBIDDEN: [RegExp, string][] = [
 
 export function checkPortSource(code: string): void {
   for (const m of code.matchAll(/^\s*import\b[^;]*?from\s*["']([^"']+)["']/gm)) {
-    if (m[1] !== "@seance/engine") throw new PortLoadError(`imports "${m[1]}"; only "@seance/engine" is allowed`);
+    if (m[1] !== "@testament/engine") throw new PortLoadError(`imports "${m[1]}"; only "@testament/engine" is allowed`);
   }
   const withoutComments = code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   for (const [re, what] of FORBIDDEN) if (re.test(withoutComments)) throw new PortLoadError(`uses ${what}, which ports may not use`);

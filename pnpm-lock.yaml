@@ -38,10 +38,10 @@ importers:
 
   packages/contract-action:
     dependencies:
-      '@seance/engine':
+      '@testament/engine':
         specifier: workspace:*
         version: link:../engine
-      '@seance/pipeline':
+      '@testament/pipeline':
         specifier: workspace:*
         version: link:../../services/pipeline
     devDependencies:
@@ -109,7 +109,7 @@ importers:
       '@google/genai':
         specifier: 3.6.1
         version: 3.6.1
-      '@seance/engine':
+      '@testament/engine':
         specifier: workspace:*
         version: link:../../packages/engine
       aws-jwt-verify:

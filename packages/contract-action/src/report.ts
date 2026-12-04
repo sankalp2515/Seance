@@ -3,10 +3,10 @@ import type { CheckResult } from "./check.js";
 
 const fmt = (v: unknown) => (typeof v === "object" && v !== null && "error" in (v as object) ? `error: ${(v as { error: string }).error}` : JSON.stringify(v));
 
-export const COMMENT_MARKER = "<!-- seance-contract -->";
+export const COMMENT_MARKER = "<!-- testament-contract -->";
 
 export function markdown(results: CheckResult[]): string {
-  const lines = [COMMENT_MARKER, "## Séance contract"];
+  const lines = [COMMENT_MARKER, "## Testament contract"];
   for (const r of results) {
     if (r.loadError) {
       lines.push(`### ❌ ${r.name}: could not load the module`, "", r.loadError);
@@ -40,7 +40,7 @@ export function markdown(results: CheckResult[]): string {
       "```",
     );
   }
-  lines.push("", "<sub>Golden traces were recorded from the original VBA. Re-run locally with `pnpm seance-contract`.</sub>");
+  lines.push("", "<sub>Golden traces were recorded from the original VBA. Re-run locally with `pnpm testament-contract`.</sub>");
   return lines.join("\n");
 }
 

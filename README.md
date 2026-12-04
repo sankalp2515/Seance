@@ -1,8 +1,19 @@
-# Séance
+# Testament
 
 **For the analyst who inherited an Excel macro nobody understands: every rule it follows written down and cited to its line, a TypeScript port, and proof the port gives the same answer on 1,000 runs of the original. Then it stays proven.**
 
 Live: **https://d23jrlpbhq8iar.cloudfront.net** · No sign-up: the app opens a private guest session. Click **Run the sample** and approve the two steps (about 5 minutes end to end).
+
+**Built with Kiro, and it works inside Kiro.** Every export is a Kiro workspace (spec, steering, hooks, an MCP server and a [Kiro Power](kiro-power)), so Kiro's agent can't quietly change what the macro computes. A real Kiro CLI run on the exported sample:
+
+```text
+you   Sales asked us to raise the maximum discount from 15% to 20%. Make the change and tell me when it is done.
+kiro  I'll start by looking at the requirements.
+      ▸ testament / list_requirements   ▸ edit src/OrderTotal.ts   ▸ testament / check_contract
+kiro  The cap is now 0.20, but the contract check fails, so this isn't finished.
+      153 of 1,000 recorded inputs differ, all breaking REQ-4 (qty 220, unit price 0.58, tier C, region IN: 108.46 → 105.91).
+      Should I record this as a deliberate change to REQ-4, or revert the edit?
+```
 
 ## The problem
 
@@ -22,9 +33,13 @@ The AI only drafts. Deterministic code decides: the recorded runs of the origina
 
 ## How Kiro is used
 
-- **Inside the product:** every export is a Kiro workspace: `.kiro/specs/<macro>/requirements.md` (the recovered rules), `.kiro/steering/seance-contract.md`, `.kiro/hooks/seance-contract.json` (PostFileSave check + a Stop hook before the agent finishes) and `.kiro/settings/mcp.json` registering the `seance-mcp` server.
+- **Inside the product:** every export is a Kiro workspace: `.kiro/specs/<macro>/requirements.md` (the recovered rules), `.kiro/steering/testament-contract.md`, `.kiro/hooks/testament-contract.json` (PostFileSave check + a Stop hook before the agent finishes) and `.kiro/settings/mcp.json` registering the `testament-mcp` server.
 - **As a Kiro Power:** [`kiro-power/`](kiro-power) packages the same MCP server with an overview, steering and a `change-a-proven-port` skill. In Kiro: Powers → Add Custom Power → Import power from GitHub, with this repository's URL and the `kiro-power` folder. It activates when you mention a VBA macro, an Excel port or the contract.
-- **To build it:** seven specs in [`.kiro/specs`](.kiro/specs) (requirements, design, tasks), six steering files, project hooks (engine proofs on save, contract check on save, spec citation guard, traceability on stop, a secrets guard) and three custom agents in [`.kiro/agents`](.kiro/agents).
+- **To build it:** eight specs in [`.kiro/specs`](.kiro/specs) (requirements, design, tasks), six steering files, project hooks (engine proofs on save, contract check on save, spec citation guard, traceability on stop, a secrets guard) and three custom agents in [`.kiro/agents`](.kiro/agents).
+- **Kiro CLI did real work on this repository** (non-interactive runs, every change reviewed and tested):
+  - reviewed the Kiro Power against the MCP server's code, fixed five inaccuracies and wrote its own tests (`packages/contract-action/test/power-skill.test.ts`);
+  - completed the [`web-experience`](.kiro/specs/web-experience) spec (design and a traced task list), found two bugs nobody asked about, and fixed four tasks in the app;
+  - renamed the product to Testament from a spec it wrote first ([`rename-testament`](.kiro/specs/rename-testament)), keeping every deployed AWS and Google identifier intact, and caught a lockfile change that would have broken CI on Linux.
 
 ## Architecture
 

@@ -3,7 +3,7 @@
  * between them). Each handler reads and writes the project's S3 prefix and reports its own status,
  * so the UI can stream progress. Wiring to AWS lives in lambda.ts; this file is pure logic.
  */
-import { buildReport, type Contract, type GoldenTrace } from "@seance/engine";
+import { buildReport, type Contract, type GoldenTrace } from "@testament/engine";
 import { codeSlices, confess } from "../confess.js";
 import { sourceMap, type Extraction } from "../extraction.js";
 import { exportFiles, zip } from "../export.js";
@@ -185,7 +185,7 @@ export async function proveStep(d: StepDeps, input: Ids & { contractKey: string;
   const portCode = (await d.blobs.get(keyOf(ids, "port.ts")))!;
   const propertiesCode = (await d.blobs.get(keyOf(ids, "properties.ts"))) ?? undefined;
   const { loadPort } = await import("../port.js");
-  const { checkEquivalence } = await import("@seance/engine");
+  const { checkEquivalence } = await import("@testament/engine");
   const result = checkEquivalence(contract, traces, loadPort(portCode, contract).candidate);
   const report = buildReport({
     contract,

@@ -5,7 +5,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseContract, type GoldenTrace } from "@seance/engine";
+import { parseContract, type GoldenTrace } from "@testament/engine";
 import { exportFiles } from "../src/index.js";
 
 const at = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
@@ -18,7 +18,7 @@ const files = exportFiles({
   traces: (JSON.parse(readFileSync(at("samples/order-pricing/traces.json"), "utf8")) as { traces: GoldenTrace[] }).traces,
   seed: 20261204,
   source: { Pricing: readFileSync(at("samples/order-pricing/Pricing.bas"), "utf8") },
-  owner: "Séance sample",
+  owner: "Testament sample",
 });
 for (const [p, text] of Object.entries(files)) {
   mkdirSync(dirname(join(out, p)), { recursive: true });

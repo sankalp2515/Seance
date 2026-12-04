@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseContract, type Contract, type GoldenTrace } from "@seance/engine";
+import { parseContract, type Contract, type GoldenTrace } from "@testament/engine";
 import {
   applyEdit,
   BudgetExceededError,
@@ -28,7 +28,7 @@ const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.u
 const ex = JSON.parse(readFileSync(fileURLToPath(new URL("./fixtures/pricing.extraction.json", import.meta.url)), "utf8")) as Extraction;
 const sample: Contract = parseContract(JSON.parse(readFileSync(root("samples/order-pricing/contract.json"), "utf8")));
 const traces = (JSON.parse(readFileSync(root("packages/engine/test/fixtures/order-pricing.traces.json"), "utf8")) as { traces: GoldenTrace[] }).traces;
-const faithful = readFileSync(root("samples/order-pricing/port/OrderTotal.ts"), "utf8").replace(/from ".*engine\/src\/vba\.js"/, 'from "@seance/engine"');
+const faithful = readFileSync(root("samples/order-pricing/port/OrderTotal.ts"), "utf8").replace(/from ".*engine\/src\/vba\.js"/, 'from "@testament/engine"');
 const naive = faithful.replace("vbaRound(subtotal * (1 - disc) * (1 + tax), 2)", "Math.round(subtotal * (1 - disc) * (1 + tax) * 100) / 100");
 const fence = (code: string) => "Here it is:\n```ts\n" + code + "\n```";
 const source = sourceMap(ex);

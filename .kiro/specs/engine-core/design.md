@@ -1,7 +1,7 @@
 # Design: engine-core (packages/engine)
 
 ## Overview
-The engine is the part of Séance that decides whether a port is right. It is pure TypeScript with no AWS, network or file imports, so the same code runs in Lambda, in the GitHub Action, in a Kiro hook and in the browser. Everything that can be a property test is one.
+The engine is the part of Testament that decides whether a port is right. It is pure TypeScript with no AWS, network or file imports, so the same code runs in Lambda, in the GitHub Action, in a Kiro hook and in the browser. Everything that can be a property test is one.
 
 ## Architecture
 ```

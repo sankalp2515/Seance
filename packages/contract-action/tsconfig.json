@@ -4,8 +4,8 @@
     "noEmit": true,
     "types": ["node"],
     "paths": {
-      "@seance/engine": ["../engine/src/index.ts"],
-      "@seance/pipeline": ["../../services/pipeline/src/index.ts"]
+      "@testament/engine": ["../engine/src/index.ts"],
+      "@testament/pipeline": ["../../services/pipeline/src/index.ts"]
     }
   },
   "include": ["src", "test"]

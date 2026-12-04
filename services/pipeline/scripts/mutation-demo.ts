@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { checkEquivalence, explainMismatch, parseContract, type GoldenTrace } from "@seance/engine";
+import { checkEquivalence, explainMismatch, parseContract, type GoldenTrace } from "@testament/engine";
 import { loadPort, loadProperties } from "../src/index.js";
 
 const dir = process.argv[2]!;
@@ -14,7 +14,7 @@ const base = JSON.parse(read("contract.json"));
 const reqs = JSON.parse(read("requirements.json")).items.map((i: { req: unknown }) => i.req);
 const contract = parseContract({ ...(base.contract ?? base), requirements: reqs });
 const traces = (JSON.parse(read("traces.json")) as { traces: GoldenTrace[] }).traces;
-const port = read("port.ts").replace(/from\s+["'][^"']*engine[^"']*["']/, 'from "@seance/engine"');
+const port = read("port.ts").replace(/from\s+["'][^"']*engine[^"']*["']/, 'from "@testament/engine"');
 const lines = port.replace(/\r/g, "").split("\n");
 const at = lines.findIndex((l) => l.includes("if (disc > 0.15)"));
 const cut = at < 0 ? port : [...lines.slice(0, at), ...lines.slice(at + 3)].join("\n");

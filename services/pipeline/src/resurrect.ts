@@ -1,5 +1,5 @@
 /** Resurrection (R3): generate a port, prove it against golden traces, repair up to 5 rounds. */
-import { checkEquivalence, explainMismatch, type Contract, type GoldenTrace, type OracleResult, type Requirement, type RequirementProperty } from "@seance/engine";
+import { checkEquivalence, explainMismatch, type Contract, type GoldenTrace, type OracleResult, type Requirement, type RequirementProperty } from "@testament/engine";
 import { sourceMap, type Extraction } from "./extraction.js";
 import { codeSlices } from "./confess.js";
 import { extractFenced, type ModelClient } from "./model.js";

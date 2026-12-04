@@ -56,12 +56,12 @@ def prop(name, value):
 
 def connect():
     proc = subprocess.Popen([SOFFICE, "--headless", "--norestore", "--nologo",
-                             "--accept=pipe,name=seance_lo;urp;", "-env:UserInstallation=file:///" + os.path.join(OUT, "lo-profile").replace(os.sep, "/").replace(" ", "%20")])
+                             "--accept=pipe,name=testament_lo;urp;", "-env:UserInstallation=file:///" + os.path.join(OUT, "lo-profile").replace(os.sep, "/").replace(" ", "%20")])
     local = uno.getComponentContext()
     resolver = local.ServiceManager.createInstanceWithContext("com.sun.star.bridge.UnoUrlResolver", local)
     for _ in range(120):
         try:
-            ctx = resolver.resolve("uno:pipe,name=seance_lo;urp;StarOffice.ComponentContext")
+            ctx = resolver.resolve("uno:pipe,name=testament_lo;urp;StarOffice.ComponentContext")
             return proc, ctx
         except Exception:
             time.sleep(0.5)

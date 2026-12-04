@@ -1,7 +1,7 @@
 // Builds the runtime that exported repos carry with them (living-contract R1.1), so an exported repo
 // installs from the public npm registry alone: `npm ci && npm test && npm run contract`.
-//   seance/vendor/engine            @seance/engine (ESM + .d.ts); fast-check and zod come from npm
-//   seance/vendor/contract-action   the seance-contract CLI; typescript comes from npm
+//   testament/vendor/engine            @testament/engine (ESM + .d.ts); fast-check and zod come from npm
+//   testament/vendor/contract-action   the testament-contract CLI; typescript comes from npm
 // Output: services/pipeline/src/vendor.generated.ts (path -> file text), embedded in every export.
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -30,8 +30,8 @@ const cli = await build({
   entryPoints: [here("../../packages/contract-action/src/cli.ts")],
   platform: "node",
   // the checker uses the vendored engine package, so ports and checker share one engine instance
-  external: ["@seance/engine", "typescript", "fast-check", "zod", "@anthropic-ai/bedrock-sdk", "@google/genai"],
-  alias: { "@seance/pipeline": here("../../services/pipeline/src/contract-runtime.ts") },
+  external: ["@testament/engine", "typescript", "fast-check", "zod", "@anthropic-ai/bedrock-sdk", "@google/genai"],
+  alias: { "@testament/pipeline": here("../../services/pipeline/src/contract-runtime.ts") },
   banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
   outfile: "cli.js",
 });
@@ -40,8 +40,8 @@ const mcp = await build({
   ...common,
   entryPoints: [here("../../packages/contract-action/src/mcp.ts")],
   platform: "node",
-  external: ["@seance/engine", "typescript", "fast-check", "zod", "@anthropic-ai/bedrock-sdk", "@google/genai"],
-  alias: { "@seance/pipeline": here("../../services/pipeline/src/contract-runtime.ts") },
+  external: ["@testament/engine", "typescript", "fast-check", "zod", "@anthropic-ai/bedrock-sdk", "@google/genai"],
+  alias: { "@testament/pipeline": here("../../services/pipeline/src/contract-runtime.ts") },
   banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
   outfile: "mcp.js",
 });
@@ -52,15 +52,15 @@ execFileSync(process.execPath, [tsc, "-p", join(engineDir, "tsconfig.build.json"
 const dts = Object.fromEntries(
   readdirSync(join(engineDir, "dist"))
     .filter((f) => f.endsWith(".d.ts"))
-    .map((f) => [`seance/vendor/engine/${f}`, readFileSync(join(engineDir, "dist", f), "utf8").replace(/\n\/\/# sourceMappingURL=.*$/m, "")]),
+    .map((f) => [`testament/vendor/engine/${f}`, readFileSync(join(engineDir, "dist", f), "utf8").replace(/\n\/\/# sourceMappingURL=.*$/m, "")]),
 );
 
 const json = (o) => JSON.stringify(o, null, 2) + "\n";
 const files = {
-  "seance/vendor/engine/package.json": json({
-    name: "@seance/engine",
+  "testament/vendor/engine/package.json": json({
+    name: "@testament/engine",
     version: engineVersion,
-    description: "Séance engine (vendored): contract model, equivalence oracle, mismatch tracing, VBA-faithful helpers.",
+    description: "Testament engine (vendored): contract model, equivalence oracle, mismatch tracing, VBA-faithful helpers.",
     license: "MIT",
     type: "module",
     main: "./index.js",
@@ -68,19 +68,19 @@ const files = {
     exports: { ".": { types: "./index.d.ts", import: "./index.js" } },
     peerDependencies: { "fast-check": "3.23.2", zod: "3.24.1" },
   }),
-  "seance/vendor/engine/index.js": engine.outputFiles[0].text,
+  "testament/vendor/engine/index.js": engine.outputFiles[0].text,
   ...dts,
-  "seance/vendor/contract-action/package.json": json({
-    name: "@seance/contract-action",
+  "testament/vendor/contract-action/package.json": json({
+    name: "@testament/contract-action",
     version: engineVersion,
-    description: "seance-contract (vendored): re-runs the Séance proof and names the requirement a change breaks.",
+    description: "testament-contract (vendored): re-runs the Testament proof and names the requirement a change breaks.",
     license: "MIT",
     type: "module",
-    bin: { "seance-contract": "./cli.js", "seance-mcp": "./mcp.js" },
-    peerDependencies: { "@seance/engine": engineVersion, typescript: "5.7.2" },
+    bin: { "testament-contract": "./cli.js", "testament-mcp": "./mcp.js" },
+    peerDependencies: { "@testament/engine": engineVersion, typescript: "5.7.2" },
   }),
-  "seance/vendor/contract-action/cli.js": cli.outputFiles[0].text,
-  "seance/vendor/contract-action/mcp.js": mcp.outputFiles[0].text,
+  "testament/vendor/contract-action/cli.js": cli.outputFiles[0].text,
+  "testament/vendor/contract-action/mcp.js": mcp.outputFiles[0].text,
 };
 
 // the VBA helpers as one self-contained script, evaluated INSIDE the port sandbox so model-written code
@@ -95,14 +95,14 @@ const realmEngine = await build({
 });
 writeFileSync(
   here("../../services/pipeline/src/sandbox-engine.generated.ts"),
-  "// Generated by infra/scripts/build-vendor.mjs. Do not edit; run `pnpm --filter @seance/infra build:vendor`.\n" +
+  "// Generated by infra/scripts/build-vendor.mjs. Do not edit; run `pnpm --filter @testament/infra build:vendor`.\n" +
     `export const SANDBOX_ENGINE_JS = ${JSON.stringify(realmEngine.outputFiles[0].text)};\n`,
 );
 
 const out = here("../../services/pipeline/src/vendor.generated.ts");
 writeFileSync(
   out,
-  "// Generated by infra/scripts/build-vendor.mjs. Do not edit; run `pnpm --filter @seance/infra build:vendor`.\n" +
+  "// Generated by infra/scripts/build-vendor.mjs. Do not edit; run `pnpm --filter @testament/infra build:vendor`.\n" +
     `export const VENDOR_VERSION = ${JSON.stringify(engineVersion)};\n` +
     `export const VENDOR_FILES: Record<string, string> = ${JSON.stringify(files, null, 1)};\n`,
 );

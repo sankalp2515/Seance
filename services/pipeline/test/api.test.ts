@@ -131,7 +131,7 @@ describe("guest access (no sign-up)", () => {
     expect(a.status).toBe(201);
     const s1 = data(a);
     expect(s1.accessToken).toMatch(/^test:[0-9a-f-]{36}$/);
-    expect(g.created[0]).toMatch(/^guest-[0-9a-f-]{36}@guest\.seance\.invalid$/);
+    expect(g.created[0]).toMatch(/^guest-[0-9a-f-]{36}@guest\.testament\.invalid$/);
     const s2 = data(await post({ guests: g.issuer }, "198.51.100.8"));
     expect(s2.accessToken).not.toBe(s1.accessToken);
     expect(new Set(g.created).size).toBe(2);

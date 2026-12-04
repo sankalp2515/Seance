@@ -1,5 +1,5 @@
 /**
- * Séance on AWS, one stack per stage (platform R4.1):
+ * Testament on AWS, one stack per stage (platform R4.1):
  *
  *   web --HTTPS--> HTTP API --> api Lambda --+--> DynamoDB (projects, steps, events, rate limits; TTL)
  *                                            +--> S3 (uploads/ deleted after 24 h; projects/)

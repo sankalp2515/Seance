@@ -7,7 +7,7 @@ export function initChrome() {
     label();
     btn.addEventListener("click", () => {
       root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-      try { localStorage.setItem("seance-theme", root.dataset.theme); } catch { /* private mode */ }
+      try { localStorage.setItem("testament-theme", root.dataset.theme); } catch { /* private mode */ }
       label();
       root.dispatchEvent(new CustomEvent("themechange"));
     });

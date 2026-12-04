@@ -27,7 +27,7 @@ const userFile = at("infra/.e2e-user.json");
 let user: { email: string; password: string };
 if (existsSync(userFile)) user = JSON.parse(readFileSync(userFile, "utf8"));
 else {
-  user = { email: `e2e+${stage}@seance.test`, password: `Se${randomBytes(12).toString("base64url")}9a` };
+  user = { email: `e2e+${stage}@testament.test`, password: `Se${randomBytes(12).toString("base64url")}9a` };
   aws("cognito-idp", "admin-create-user", "--user-pool-id", outputs.UserPoolId!, "--username", user.email, "--message-action", "SUPPRESS", "--user-attributes", `Name=email,Value=${user.email}`, "Name=email_verified,Value=true");
   aws("cognito-idp", "admin-set-user-password", "--user-pool-id", outputs.UserPoolId!, "--username", user.email, "--password", user.password, "--permanent");
   writeFileSync(userFile, JSON.stringify(user, null, 2));
