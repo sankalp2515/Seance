@@ -24,6 +24,7 @@ new SeanceStack(app, `Seance-${stage}`, {
     ? { google: { project: ctx("gcpProject")!, location: ctx("gcpLocation") ?? "global", audience: ctx("gcpAudience")! } }
     : {}),
   ...(ctx("traceCount") ? { traceCount: Number(ctx("traceCount")) } : {}),
+  ...(ctx("alertEmail") ? { alertEmail: ctx("alertEmail")! } : {}),
   warmRunner: String(ctx("warmRunner") ?? (stage === "prod")) === "true",
   tags: { project: "seance", stage },
 });

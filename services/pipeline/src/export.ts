@@ -37,6 +37,8 @@ export function exportFiles(x: ExportInput): FileMap {
   const files: FileMap = { ...(x.vendor ?? VENDOR_FILES) };
 
   files[`src/${proc}.ts`] = port;
+  // the version that was proven: when a later change breaks a run, the rule whose line it touched is named first
+  files[`seance/proven/${proc}.ts`] = port;
   files["src/form.json"] = JSON.stringify(formSchema(c), null, 2) + "\n";
   files["seance/contract.json"] = JSON.stringify(c, null, 2) + "\n";
   files["seance/traces.json"] = JSON.stringify({ contractId: c.id, seed: x.seed, recordedWith: "LibreOffice VBA mode (Option VBASupport 1)", traces: x.traces }) + "\n";
@@ -50,6 +52,7 @@ export function exportFiles(x: ExportInput): FileMap {
         contract: "seance/contract.json",
         traces: "seance/traces.json",
         module: `src/${proc}.ts`,
+        proven: `seance/proven/${proc}.ts`,
         ...(x.propertiesCode ? { properties: "seance/properties.ts" } : {}),
         source: Object.fromEntries(Object.keys(x.source).map((m) => [m, `seance/source/${m}.bas`])),
       },
@@ -75,9 +78,15 @@ export function exportFiles(x: ExportInput): FileMap {
     `src/${proc}.ts is under a behavioural contract recorded from the original VBA macro.`,
     "- Never change its results for any input in seance/traces.json unless the user explicitly changes a requirement in .kiro/specs.",
     "- Use the VBA helpers from @seance/engine (vbaRound, vbaInt, …) for rounding and conversion; never Math.round or toFixed.",
-    "- After editing, run `npm run contract`; it names the requirement a change breaks.",
+    "- After every change to the module, call the `check_contract` tool of the `seance` MCP server (or run `npm run contract`). It names the requirement a change breaks, with a failing input and both answers.",
+    "- If the check fails, fix the module. Never edit seance/traces.json or seance/contract.json: they record what the original macro does.",
+    "- Use `list_requirements` and `show_requirement` to see each rule and the VBA lines it came from before changing behaviour.",
     "",
   ].join("\n");
+
+  // Kiro's agent gets the contract as tools (stdio MCP server from the vendored package)
+  files[".kiro/settings/mcp.json"] =
+    JSON.stringify({ mcpServers: { seance: { command: "npx", args: ["--no-install", "seance-mcp"], disabled: false, autoApprove: ["list_requirements", "show_requirement", "check_contract"] } } }, null, 2) + "\n";
 
   files[".kiro/hooks/seance-contract.json"] =
     JSON.stringify(
@@ -90,6 +99,15 @@ export function exportFiles(x: ExportInput): FileMap {
             matcher: "src/.*\\.ts$",
             action: { type: "command", command: "npm run contract" },
             timeout: 120,
+            enabled: true,
+          },
+          {
+            name: "seance-contract-before-done",
+            trigger: "Stop",
+            action: {
+              type: "agent",
+              prompt: "Before you finish: if you changed anything under src/, call the seance check_contract tool. If it fails, fix the module and check again; do not report the work as done while the contract fails.",
+            },
             enabled: true,
           },
         ],

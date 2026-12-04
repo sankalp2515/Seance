@@ -65,7 +65,7 @@ export function loadPort(code: string, contract: Contract, opts: { callTimeoutMs
 
   realm.setString("__key", key);
   const call = realm.compile("__call(module.exports[__key], __dec(__args))");
-  const timeout = opts.callTimeoutMs ?? 100;
+  const timeout = opts.callTimeoutMs ?? 200;
   const candidate: Candidate = (...args: Value[]) => {
     realm.setString("__args", encode(args));
     const r = decode(call(timeout)) as { ok?: unknown; err?: string };

@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { checkManifest, manifestForModule, normaliseEngineImports } from "../src/check.js";
+import { changedRequirements, checkManifest, manifestForModule, normaliseEngineImports, runCheck } from "../src/check.js";
+import { parseContract } from "@seance/engine";
 import { upsertComment, prFromEvent } from "../src/github.js";
 import { COMMENT_MARKER, markdown, terminal } from "../src/report.js";
 
@@ -54,6 +55,30 @@ describe("seance-contract check", () => {
   it("rewrites monorepo-relative engine imports only", () => {
     expect(normaliseEngineImports('import { vbaRound } from "../../../packages/engine/src/vba.js";')).toBe('import { vbaRound } from "@seance/engine";');
     expect(normaliseEngineImports('import x from "../lib/other.js";')).toBe('import x from "../lib/other.js";');
+  });
+});
+
+describe("naming the rule a change touched", () => {
+  it("lists the requirements whose tagged lines were removed or edited", () => {
+    expect(changedRequirements(port, port.replace(CAP_LINE, ""))).toEqual(["REQ-4"]);
+    expect(changedRequirements(port, port.replace("disc = disc + 0.05; // REQ-3", "disc = disc + 0.06; // REQ-3"))).toEqual(["REQ-3"]);
+    expect(changedRequirements(port, port)).toEqual([]);
+    expect(changedRequirements(undefined, port)).toEqual([]);
+  });
+
+  it("an edited volume bonus is reported as REQ-3 when the proven port is known", () => {
+    const read = (f: string) => readFileSync(join(sample, f), "utf8");
+    const changed = port.replace("disc = disc + 0.05; // REQ-3", "disc = disc + 0.06; // REQ-3");
+    const r = runCheck({
+      name: "order-pricing",
+      contract: parseContract(JSON.parse(read("contract.json"))),
+      traces: (JSON.parse(read("traces.json")) as { traces: never[] }).traces,
+      moduleCode: normaliseEngineImports(changed),
+      propertiesCode: read("properties.ts"),
+      provenModuleCode: normaliseEngineImports(port),
+    });
+    expect(r.ok).toBe(false);
+    expect(r.failures.filter((f) => f.kind === "trace").every((f) => f.requirementId === "REQ-3")).toBe(true);
   });
 });
 

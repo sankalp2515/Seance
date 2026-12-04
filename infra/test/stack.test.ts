@@ -132,6 +132,13 @@ describe("platform infra (CDK)", () => {
     expect(JSON.stringify(stmt.Resource)).toContain("Users");
   });
 
+  it("alarms cover dead-lettered starts, failed and timed-out runs, and API and step errors", () => {
+    dev.resourceCountIs("AWS::CloudWatch::Alarm", 6);
+    dev.resourceCountIs("AWS::SNS::Topic", 1);
+    const alarms = Object.values(dev.findResources("AWS::CloudWatch::Alarm"));
+    expect(alarms.every((a) => JSON.stringify(a.Properties.AlarmActions).includes("Alerts"))).toBe(true);
+  });
+
   it("R4.1: prod keeps data (retain, point-in-time recovery); dev cleans up", () => {
     prod.hasResource("AWS::S3::Bucket", { DeletionPolicy: "Retain" });
     prod.hasResourceProperties("AWS::DynamoDB::GlobalTable", { Replicas: [Match.objectLike({ PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true } })] });

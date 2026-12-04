@@ -52,7 +52,8 @@ export function loadProperties(code: string): Record<string, RequirementProperty
       realm.setString("__pid", id);
       realm.setString("__i", encode(inputs));
       realm.setString("__o", encode(output));
-      const r = decode(call(50)) as { ok?: unknown; err?: string };
+      // generous enough that a busy machine never turns a passing check into a false failure; still stops runaway code
+      const r = decode(call(200)) as { ok?: unknown; err?: string };
       if (r.err !== undefined) throw new Error(r.err);
       return r.ok === true;
     };

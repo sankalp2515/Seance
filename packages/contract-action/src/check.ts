@@ -14,6 +14,8 @@ export interface Manifest {
   module: string;
   properties?: string;
   source?: Record<string, string>;
+  /** the last proven version of the module; lines it tagged REQ-n that a change removed or edited name the rule first */
+  proven?: string;
 }
 
 export interface Failure {
@@ -49,6 +51,24 @@ export interface CheckInput {
   moduleCode: string;
   propertiesCode?: string;
   source?: Record<string, string>;
+  provenModuleCode?: string;
+}
+
+/**
+ * Requirements whose tagged lines (`// REQ-n`) a change removed or edited, in the order they appear in the
+ * proven module. When a run breaks, these are the most likely culprits: the change touched exactly them.
+ */
+export function changedRequirements(proven: string | undefined, current: string): string[] {
+  if (!proven) return [];
+  const norm = (l: string) => l.replace(/\s+/g, " ").trim();
+  const lines = (code: string) => code.replace(/\r/g, "").split("\n");
+  const now = new Set(lines(current).map(norm));
+  const out: string[] = [];
+  for (const line of lines(proven)) {
+    if (now.has(norm(line))) continue;
+    for (const m of line.matchAll(/\bREQ-\d+\b/g)) if (!out.includes(m[0])) out.push(m[0]);
+  }
+  return out;
 }
 
 export function runCheck(input: CheckInput): CheckResult {
@@ -71,9 +91,12 @@ export function runCheck(input: CheckInput): CheckResult {
   }
 
   const result = checkEquivalence(contract, input.traces, port.candidate);
+  const touched = changedRequirements(input.provenModuleCode, input.moduleCode);
   const failures: Failure[] = result.mismatches.map((m) => {
     const why = explainMismatch(contract, m, { ...(input.source ? { source: input.source } : {}), properties });
-    const id = why.unexplained ? null : (why.suspects[0]?.requirementId ?? null);
+    const suspects = why.suspects.map((s) => s.requirementId);
+    // a rule whose own line the change touched beats a rule that merely mentions the inputs
+    const id = touched.find((t) => suspects.includes(t)) ?? touched[0] ?? (why.unexplained ? null : (suspects[0] ?? null));
     return { kind: "trace", requirementId: id, requirementText: reqText(id), inputs: m.inputs, expected: m.expected, actual: m.actual };
   });
 
@@ -146,5 +169,6 @@ export function checkManifest(path: string, overrideModuleCode?: string): CheckR
     moduleCode: overrideModuleCode ?? read(manifest.module),
     ...(manifest.properties ? { propertiesCode: read(manifest.properties) } : {}),
     ...(manifest.source ? { source: Object.fromEntries(Object.entries(manifest.source).map(([m, p]) => [m, read(p)])) } : {}),
+    ...(manifest.proven && existsSync(resolve(dir, manifest.proven)) ? { provenModuleCode: read(manifest.proven) } : {}),
   });
 }

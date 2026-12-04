@@ -15,6 +15,10 @@ import { fileURLToPath } from "node:url";
 import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from "aws-cdk-lib";
 import * as apigw from "aws-cdk-lib/aws-apigatewayv2";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
+import * as cloudwatch from "aws-cdk-lib/aws-cloudwatch";
+import * as cwactions from "aws-cdk-lib/aws-cloudwatch-actions";
+import * as sns from "aws-cdk-lib/aws-sns";
+import * as subs from "aws-cdk-lib/aws-sns-subscriptions";
 import * as cforigins from "aws-cdk-lib/aws-cloudfront-origins";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
 import * as cognito from "aws-cdk-lib/aws-cognito";
@@ -77,6 +81,8 @@ export interface SeanceStackProps extends StackProps {
   traceCount?: number;
   /** Ping the runner every 5 minutes so demos never hit a cold LibreOffice start. */
   warmRunner?: boolean;
+  /** Where alarms are emailed (optional; the alarms exist either way). */
+  alertEmail?: string;
 }
 
 export class SeanceStack extends Stack {
@@ -427,6 +433,25 @@ export class SeanceStack extends Stack {
     http.addRoutes({ path: "/projects/{proxy+}", methods: [apigw.HttpMethod.GET, apigw.HttpMethod.POST, apigw.HttpMethod.PATCH, apigw.HttpMethod.DELETE], integration });
     const stage = http.defaultStage!.node.defaultChild as apigw.CfnStage;
     stage.defaultRouteSettings = { throttlingBurstLimit: 50, throttlingRateLimit: 20 };
+
+    // ---------- alarms: failures nobody would otherwise see ----------
+    const alerts = new sns.Topic(this, "Alerts", { enforceSSL: true });
+    if (props.alertEmail) alerts.addSubscription(new subs.EmailSubscription(props.alertEmail));
+    const alarm = (id: string, metric: cloudwatch.IMetric, threshold: number, description: string) =>
+      new cloudwatch.Alarm(this, id, {
+        metric,
+        threshold,
+        evaluationPeriods: 1,
+        comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+        treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+        alarmDescription: description,
+      }).addAlarmAction(new cwactions.SnsAction(alerts));
+    alarm("StartsDeadLettered", dlq.metricApproximateNumberOfMessagesVisible({ period: Duration.minutes(5) }), 1, "A run request failed to start three times and is in the dead-letter queue.");
+    alarm("RunsFailed", machine.metricFailed({ period: Duration.minutes(15) }), 3, "Several pipeline runs failed in 15 minutes.");
+    alarm("RunsTimedOut", machine.metricTimedOut({ period: Duration.minutes(15) }), 1, "A pipeline run timed out.");
+    alarm("ApiErrors", api.metricErrors({ period: Duration.minutes(5) }), 5, "The API Lambda is throwing errors.");
+    alarm("StepErrors", step.metricErrors({ period: Duration.minutes(5) }), 3, "Pipeline steps are throwing errors (model, storage or port loading).");
+    alarm("Api5xx", new cloudwatch.Metric({ namespace: "AWS/ApiGateway", metricName: "5xx", dimensionsMap: { ApiId: http.apiId }, statistic: "Sum", period: Duration.minutes(5) }), 5, "The HTTP API is returning server errors.");
 
     new CfnOutput(this, "ApiUrl", { value: http.apiEndpoint });
     new CfnOutput(this, "SiteUrl", { value: siteUrl });

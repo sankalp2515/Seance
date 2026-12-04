@@ -80,6 +80,15 @@ describe("export", () => {
     expect(JSON.parse(files["seance/vendor/contract-action/package.json"]!).bin["seance-contract"]).toBe("./cli.js");
     // the vendored checker never drags in cloud or model SDKs
     expect(files["seance/vendor/contract-action/cli.js"]).not.toMatch(/@aws-sdk|bedrock-sdk|@google\/genai/);
+    expect(JSON.parse(files["seance/vendor/contract-action/package.json"]!).bin["seance-mcp"]).toBe("./mcp.js");
+  });
+
+  it("puts the contract in Kiro: MCP server, steering, a stop hook and the proven port", () => {
+    expect(JSON.parse(files[".kiro/settings/mcp.json"]!).mcpServers.seance.args).toContain("seance-mcp");
+    expect(files[".kiro/steering/seance-contract.md"]).toContain("check_contract");
+    expect(JSON.parse(files[".kiro/hooks/seance-contract.json"]!).hooks.map((h: { trigger: string }) => h.trigger)).toEqual(["PostFileSave", "Stop"]);
+    expect(files["seance/proven/OrderTotal.ts"]).toBe(files["src/OrderTotal.ts"]);
+    expect(JSON.parse(files["seance.json"]!).proven).toBe("seance/proven/OrderTotal.ts");
   });
 
   it("zips into an archive that standard tools can read", () => {

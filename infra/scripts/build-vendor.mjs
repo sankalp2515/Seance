@@ -35,6 +35,16 @@ const cli = await build({
   outfile: "cli.js",
 });
 
+const mcp = await build({
+  ...common,
+  entryPoints: [here("../../packages/contract-action/src/mcp.ts")],
+  platform: "node",
+  external: ["@seance/engine", "typescript", "fast-check", "zod", "@anthropic-ai/bedrock-sdk", "@google/genai"],
+  alias: { "@seance/pipeline": here("../../services/pipeline/src/contract-runtime.ts") },
+  banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
+  outfile: "mcp.js",
+});
+
 // type declarations, so editors (and Kiro) see the engine's API in exported repos
 const tsc = join(createRequire(join(engineDir, "package.json")).resolve("typescript/package.json"), "../bin/tsc");
 execFileSync(process.execPath, [tsc, "-p", join(engineDir, "tsconfig.build.json"), "--emitDeclarationOnly", "--declarationMap", "false"], { stdio: "inherit" });
@@ -65,10 +75,11 @@ const files = {
     description: "seance-contract (vendored): re-runs the Séance proof and names the requirement a change breaks.",
     license: "MIT",
     type: "module",
-    bin: { "seance-contract": "./cli.js" },
+    bin: { "seance-contract": "./cli.js", "seance-mcp": "./mcp.js" },
     peerDependencies: { "@seance/engine": engineVersion, typescript: "5.7.2" },
   }),
   "seance/vendor/contract-action/cli.js": cli.outputFiles[0].text,
+  "seance/vendor/contract-action/mcp.js": mcp.outputFiles[0].text,
 };
 
 // the VBA helpers as one self-contained script, evaluated INSIDE the port sandbox so model-written code
