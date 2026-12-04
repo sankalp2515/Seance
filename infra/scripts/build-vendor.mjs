@@ -14,7 +14,8 @@ const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const engineDir = here("../../packages/engine");
 const engineVersion = JSON.parse(readFileSync(join(engineDir, "package.json"), "utf8")).version;
 
-const common = { bundle: true, format: "esm", target: "node22", write: false, legalComments: "none", logLevel: "warning" };
+// absWorkingDir pins the source-path comments esbuild writes, so the output is the same from any cwd (CI runs this from infra/)
+const common = { bundle: true, format: "esm", target: "node22", write: false, legalComments: "none", logLevel: "warning", absWorkingDir: here("../../") };
 
 const engine = await build({
   ...common,
