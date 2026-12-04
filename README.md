@@ -6,6 +6,7 @@
 
 ### Prove an AI rewrite of an Excel macro gives the same numbers. Then keep it proven, inside Kiro.
 
+[![Demo video](https://img.shields.io/badge/▶_Demo_video-2_min-e0533a?style=for-the-badge&labelColor=0b2a1f)](https://youtu.be/Ahs24jiXWxQ)
 [![Live demo](https://img.shields.io/badge/Live_demo-no_sign--up-c6f36b?style=for-the-badge&labelColor=0b2a1f)](https://d23jrlpbhq8iar.cloudfront.net)
 [![Built with Kiro](https://img.shields.io/badge/Built_with-Kiro-c6f36b?style=for-the-badge&labelColor=0b2a1f)](#-built-with-kiro)
 [![Kiroween 2026](https://img.shields.io/badge/Kiroween_2026-Resurrection-1f7a55?style=for-the-badge&labelColor=0b2a1f)](https://kiroween.devpost.com)
@@ -16,7 +17,7 @@
 ![MCP](https://img.shields.io/badge/MCP-server-0b2a1f)
 ![License: MIT](https://img.shields.io/badge/License-MIT-1f7a55)
 
-**[Try it in 5 minutes](https://d23jrlpbhq8iar.cloudfront.net)** · [How it works](#-how-it-works) · [Kiro](#-built-with-kiro) · [Architecture](#-architecture) · [Run locally](#-run-locally)
+**[▶ Watch the 2-minute demo](https://youtu.be/Ahs24jiXWxQ)** · **[Try it in 5 minutes](https://d23jrlpbhq8iar.cloudfront.net)** · [How it works](#-how-it-works) · [Kiro](#-built-with-kiro) · [Architecture](#-architecture) · [Run locally](#-run-locally)
 
 </div>
 
