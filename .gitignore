@@ -16,3 +16,7 @@ infra/.e2e-user.json
 apps/web/prototype/mock/
 .taste-skill/
 .hallmark/
+
+# local tooling, not part of the product
+.claude/
+scripts/record-demo.mjs

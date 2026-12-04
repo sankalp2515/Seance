@@ -41,15 +41,7 @@ Now teams are handing these macros to AI to rewrite. The rewrite is fast and con
 
 ## 🔁 How it works
 
-```mermaid
-flowchart LR
-    A["📤 Upload<br/>.xlsm / .xls / .bas"] --> B["🎬 Record<br/>original runs 1,000×<br/>in LibreOffice"]
-    B --> C["📜 Rules<br/>cited to VBA lines<br/>you lock them"]
-    C --> D["⚙️ Port<br/>AI writes TypeScript"]
-    D --> E{"⚖️ Prove<br/>1,000 / 1,000?"}
-    E -- "mismatch → back to the model (≤5 rounds)" --> D
-    E -- "yes" --> F["🛡️ Contract<br/>Kiro workspace + CI"]
-```
+<img src="docs/images/workflow.jpg" alt="How Testament works: Upload, Record, Rules, Port, Prove, Contract" width="100%">
 
 <table>
   <tr>
@@ -114,20 +106,7 @@ kiro  The cap is now 0.20, but the contract check fails, so this isn't finished.
 
 ## 🏗️ Architecture
 
-```mermaid
-flowchart TB
-    U["Browser<br/>CloudFront + S3, strict CSP"] --> COG["Cognito<br/>accounts or guest sessions"]
-    U --> API["HTTP API (throttled)<br/>Api Lambda"]
-    API --> DDB[("DynamoDB<br/>projects, steps, events")]
-    API --> S3[("S3<br/>uploads (24 h) and artefacts")]
-    API --> Q["SQS + DLQ"] --> SF["Step Functions"]
-    SF --> X["Extract<br/>container Lambda"]
-    SF --> T["Trace: LibreOffice runs the original<br/>isolated VPC, no internet"]
-    SF --> M["Confess and Resurrect<br/>Gemini on Vertex AI (keyless WIF)<br/>or Claude on Bedrock"]
-    SF --> P["Prove: sandboxed replay<br/>of 1,000 recorded runs"]
-    SF -. "two human approval gates" .-> U
-    SF --> AL["CloudWatch alarms → SNS"]
-```
+<img src="docs/images/architecture.jpg" alt="Testament architecture on AWS" width="100%">
 
 <details>
 <summary><b>Security and reliability details</b></summary>
