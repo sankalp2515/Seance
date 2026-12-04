@@ -265,6 +265,24 @@ export class Platform {
     return { project: { ...project, ...(gate ? { waitingFor: gate.kind } : {}) }, steps, events };
   }
 
+  /** What the account page shows: today's runs and this hour's uploads against their limits, and the project count. */
+  async usage(userId: string) {
+    const t = this.now().getTime();
+    const day = Math.floor(t / 86_400_000), hour = Math.floor(t / 3_600_000);
+    const count = async (sk: string) => Number((await this.d.table.get(userPk(userId), sk))?.count ?? 0);
+    const [runsToday, uploadsThisHour, projects] = await Promise.all([
+      count(`RATE#runs#${day}`),
+      count(`RATE#uploads#${hour}`),
+      this.listProjects(userId).then((p) => p.length),
+    ]);
+    return {
+      runsToday: Math.min(runsToday, LIMITS.runsPerDay), runsPerDay: LIMITS.runsPerDay,
+      uploadsThisHour: Math.min(uploadsThisHour, LIMITS.uploadsPerHour), uploadsPerHour: LIMITS.uploadsPerHour,
+      projects,
+      runsResetAt: new Date((day + 1) * 86_400_000).toISOString(),
+    };
+  }
+
   async listProjects(userId: string) {
     const items = await this.d.table.query(userPk(userId), "PROJECT#");
     return items

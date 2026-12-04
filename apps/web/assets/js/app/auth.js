@@ -89,18 +89,38 @@ export function signOut() {
   try { localStorage.removeItem(KEY); } catch { /* none */ }
 }
 
-/** A valid access token, refreshed when needed; null when signed out or the session expired. */
+// Only these mean the refresh token itself is dead; anything else (offline, throttled) keeps the session.
+const SESSION_OVER = new Set(["NotAuthorizedException", "UserNotFoundException", "Challenge"]);
+let refreshing = null; // one refresh at a time, shared by every caller
+
+/** A valid access token, refreshed when needed; null when signed out or the session really ended. */
 export async function token() {
   const s = load();
   if (!s) return null;
   if (s.access && Date.now() < s.expires) return s.access;
-  try {
-    const r = await call("InitiateAuth", { AuthFlow: "REFRESH_TOKEN_AUTH", ClientId: CONFIG.clientId, AuthParameters: { REFRESH_TOKEN: s.refresh } });
-    const a = r.AuthenticationResult;
-    session = { ...s, access: a.AccessToken, expires: Date.now() + (a.ExpiresIn - 60) * 1000 };
-    return session.access;
-  } catch {
-    signOut();
-    return null;
+  if (!refreshing) {
+    refreshing = (async () => {
+      try {
+        const r = await call("InitiateAuth", { AuthFlow: "REFRESH_TOKEN_AUTH", ClientId: CONFIG.clientId, AuthParameters: { REFRESH_TOKEN: s.refresh } });
+        const a = r.AuthenticationResult;
+        if (!a) throw new AuthError("Challenge", "Sign in again.");
+        // Cognito may rotate the refresh token; keep the new one or the next refresh fails
+        session = { ...s, access: a.AccessToken, expires: Date.now() + (a.ExpiresIn - 60) * 1000, refresh: a.RefreshToken || s.refresh };
+        if (a.RefreshToken) save();
+        return session.access;
+      } catch (e) {
+        if (e instanceof AuthError && SESSION_OVER.has(e.code)) { signOut(); return null; }
+        throw e; // a network problem is not a sign-out
+      } finally {
+        refreshing = null;
+      }
+    })();
   }
+  return refreshing;
+}
+
+/** Signed-in state for pages that don't load the app (the landing page): no network, no tokens exposed. */
+export function sessionSummary() {
+  const s = load();
+  return s ? { signedIn: true, guest: !!s.guest, email: s.email || null } : { signedIn: false, guest: false, email: null };
 }

@@ -84,11 +84,15 @@ export async function handle(req: ApiRequest, d: ApiDeps): Promise<ApiResponse> 
       log({ event: "api.guest" });
       return json(201, session);
     }
-    if (parts[0] !== "projects") throw new NotFoundError("Not found.");
+    if (parts[0] !== "projects" && !(parts[0] === "me" && parts.length === 1)) throw new NotFoundError("Not found.");
 
     const header = req.headers.authorization ?? req.headers.Authorization;
     const { userId } = await requireUser(header, d.verifier);
     const p = d.platform;
+    if (parts[0] === "me") {
+      if (method !== "GET") throw new NotFoundError("Not found.");
+      return json(200, { usage: await p.usage(userId) });
+    }
     const [, id, sub, extra] = parts;
 
     if (!id) {

@@ -429,6 +429,7 @@ export class SeanceStack extends Stack {
     const integration = new HttpLambdaIntegration("ApiIntegration", api);
     http.addRoutes({ path: "/health", methods: [apigw.HttpMethod.GET], integration });
     http.addRoutes({ path: "/guest", methods: [apigw.HttpMethod.POST], integration });
+    http.addRoutes({ path: "/me", methods: [apigw.HttpMethod.GET], integration });
     http.addRoutes({ path: "/projects", methods: [apigw.HttpMethod.GET, apigw.HttpMethod.POST], integration });
     http.addRoutes({ path: "/projects/{proxy+}", methods: [apigw.HttpMethod.GET, apigw.HttpMethod.POST, apigw.HttpMethod.PATCH, apigw.HttpMethod.DELETE], integration });
     const stage = http.defaultStage!.node.defaultChild as apigw.CfnStage;

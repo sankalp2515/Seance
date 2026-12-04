@@ -51,6 +51,20 @@ describe("HTTP API", () => {
     expect(data(await call("GET", "/projects", "bob")).projects).toEqual([]);
   });
 
+  it("GET /me shows this user's own usage against the limits, and needs a token", async () => {
+    expect((await call("GET", "/me")).status).toBe(401);
+    const empty = data(await call("GET", "/me", "alice")).usage;
+    expect(empty).toMatchObject({ runsToday: 0, runsPerDay: LIMITS.runsPerDay, uploadsThisHour: 0, uploadsPerHour: LIMITS.uploadsPerHour, projects: 0 });
+    expect(Date.parse(empty.runsResetAt)).toBeGreaterThan(Date.now());
+
+    const { projectId } = data(await call("POST", "/projects", "alice", { filename: "Pricing.bas", size: 997 }));
+    await call("POST", `/projects/${projectId}/start`, "alice");
+    expect(data(await call("GET", "/me", "alice")).usage).toMatchObject({ runsToday: 1, uploadsThisHour: 1, projects: 1 });
+    // another user's counters are separate
+    expect(data(await call("GET", "/me", "bob")).usage).toMatchObject({ runsToday: 0, uploadsThisHour: 0, projects: 0 });
+    expect((await call("POST", "/me", "alice")).status).toBe(404);
+  });
+
   it("rejects bad uploads with the reason", async () => {
     const r = await call("POST", "/projects", "alice", { filename: "Book.xlsx", size: 10 });
     expect(r.status).toBe(400);

@@ -16,20 +16,22 @@ const ICON = {
 let stopPolling = () => {};
 
 // ---------------------------------------------------------------- chrome
+const initialOf = (email) => (email ? email.trim()[0].toUpperCase() : "G");
 function renderAccount() {
   const slot = document.querySelector("[data-account]");
   if (!slot) return;
-  if (auth.isSignedIn() && auth.isGuest()) {
-    slot.innerHTML = `<span class="chip" title="A private guest session in this browser">Guest</span>
-      <a class="btn btn-quiet btn-small hide-sm" href="#/signup">Create account</a>`;
-  } else if (auth.isSignedIn()) {
-    slot.innerHTML = `<span class="small hide-sm" title="${esc(auth.currentEmail())}">${esc(auth.currentEmail())}</span>
-      <button class="btn btn-quiet btn-small" type="button" data-signout>Sign out</button>`;
-    slot.querySelector("[data-signout]").addEventListener("click", () => { auth.signOut(); renderAccount(); go("#/signin"); });
+  const brand = document.querySelector(".nav-bar .brand");
+  if (brand) brand.setAttribute("href", auth.isSignedIn() ? "#/projects" : "../");
+  if (auth.isSignedIn()) {
+    const guest = auth.isGuest(), email = auth.currentEmail();
+    slot.innerHTML = `${guest ? '<a class="btn btn-quiet btn-small hide-sm" href="#/signup">Create account</a>' : ""}
+      <a class="avatar" href="#/account" aria-label="Your account${guest ? " (guest session)" : `, ${esc(email)}`}" title="${guest ? "Guest session" : esc(email)}">${initialOf(guest ? null : email)}</a>`;
   } else {
     slot.innerHTML = `<a class="btn btn-quiet btn-small" href="#/signin">Sign in</a>`;
   }
 }
+function signOutNow() { auth.signOut(); renderAccount(); go("#/signin"); }
+const bar = (used, max) => `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${used}"><i style="--p:${Math.min(1, used / max)}"></i></div>`;
 function setTitle(t) { document.title = `${t} · Testament`; }
 function focusMain() { const h = view.querySelector("h1"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
 
@@ -180,13 +182,46 @@ function ago(iso) {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
+async function viewAccount() {
+  if (!(await requireAuth("#/account"))) return;
+  setTitle("Your account");
+  const guest = auth.isGuest(), email = auth.currentEmail();
+  view.innerHTML = `<div class="wrap page account-page">
+    <div class="page-head"><div><h1>Your account</h1><p class="lede">${guest ? "A private guest session in this browser. Create an account to keep your work and use it on other devices." : "Your profile, what you've used today, and how your data is handled."}</p></div></div>
+    <div class="account-grid">
+      <section class="card pad profile" aria-labelledby="pf"><div class="avatar big" aria-hidden="true">${initialOf(guest ? null : email)}</div>
+        <div><h2 id="pf">${guest ? "Guest session" : esc(email)}</h2><p class="small"><span class="chip ok">Free beta</span> ${guest ? '<span class="chip">Guest</span>' : ""}</p></div></section>
+      <section class="card pad" aria-labelledby="us"><h2 id="us">Today</h2><div data-usage><div class="skeleton"></div></div></section>
+      <section class="card pad" aria-labelledby="dt"><h2 id="dt">Your data</h2><ul class="plain">
+        <li>Uploaded workbooks are deleted after 24 hours.</li><li>The original macro runs in a sandbox with no internet access.</li>
+        <li>Only you can see your projects. Deleting a project deletes every file in it.</li></ul>
+        <a class="link" href="#/projects">Manage your projects</a></section>
+    </div>
+    <div class="row account-actions">${guest ? `<a class="btn btn-primary" href="#/signup">Create a free account</a>` : ""}<button class="btn btn-secondary" type="button" data-signout>Sign out</button></div>
+    ${guest ? '<p class="small">Signing out of a guest session ends it: its projects can’t be opened again.</p>' : ""}
+  </div>`;
+  focusMain();
+  view.querySelector("[data-signout]").addEventListener("click", signOutNow);
+  const box = view.querySelector("[data-usage]");
+  try {
+    const u = await api.me();
+    const reset = new Date(u.runsResetAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    box.innerHTML = `<dl class="usage">
+      <div><dt>Pipeline runs</dt><dd><span><b>${u.runsPerDay - u.runsToday}</b> of ${u.runsPerDay} left</span>${bar(u.runsToday, u.runsPerDay)}<span class="small">Resets at ${esc(reset)}</span></dd></div>
+      <div><dt>Uploads this hour</dt><dd><span><b>${u.uploadsPerHour - u.uploadsThisHour}</b> of ${u.uploadsPerHour} left</span>${bar(u.uploadsThisHour, u.uploadsPerHour)}</dd></div>
+      <div><dt>Projects</dt><dd><b>${fmt(u.projects)}</b></dd></div></dl>`;
+  } catch (err) { box.innerHTML = errorBox(err, "#/account"); }
+}
+
 async function viewProjects() {
   if (!(await requireAuth("#/projects"))) return;
   setTitle("Your projects");
-  view.innerHTML = `<div class="wrap page"><div class="page-head"><div><h1>Your projects</h1><p class="lede">Each one is a macro you summoned, with its spec, its port and its proof.</p></div>
+  const who = auth.isGuest() ? "Your projects" : `Welcome back${auth.currentEmail() ? `, ${esc(auth.currentEmail().split("@")[0])}` : ""}`;
+  view.innerHTML = `<div class="wrap page"><div class="page-head"><div><h1>${who}</h1><p class="lede">Each one is a macro you summoned, with its spec, its port and its proof. <span class="small" data-runs-left></span></p></div>
     <div class="row"><a class="btn btn-secondary" href="#/sample">Run the sample</a><a class="btn btn-primary" href="#/new">Summon a macro ${ICON.arrow}</a></div></div>
     <div data-list><div class="skeleton"></div><div class="skeleton"></div></div></div>`;
   focusMain();
+  api.me().then((u) => { const el = view.querySelector("[data-runs-left]"); if (el) el.textContent = `${u.runsPerDay - u.runsToday} of ${u.runsPerDay} runs left today.`; }).catch(() => {});
   const list = view.querySelector("[data-list]");
   if (auth.isGuest()) list.insertAdjacentHTML("beforebegin", `<p class="card notice guest-note">You're in a private guest session: your projects stay in this browser for 30 days. <a class="link" href="#/signup">Create a free account</a> to keep them anywhere.</p>`);
   try {
@@ -639,6 +674,7 @@ function route() {
   if (parts[0] === "confirm") return viewConfirm();
   if (parts[0] === "new") return viewNew();
   if (parts[0] === "sample") return viewSample();
+  if (parts[0] === "account") return viewAccount();
   if (parts[0] === "p" && parts[1]) return viewProject(parts[1], STAGE_VIEWS[parts[2]] ? parts[2] : null);
   return viewProjects();
 }

@@ -7,7 +7,9 @@ export class ApiError extends Error {
 }
 
 async function request(method, path, { body, raw = false } = {}) {
-  const t = await token();
+  let t;
+  try { t = await token(); }
+  catch { throw new ApiError(0, "Can't reach the sign-in service. Check your connection and try again."); }
   if (!t) throw new ApiError(401, "Sign in to continue.");
   let res;
   try {
@@ -28,6 +30,7 @@ async function request(method, path, { body, raw = false } = {}) {
 }
 
 export const api = {
+  me: () => request("GET", "/me").then((d) => d.usage),
   list: () => request("GET", "/projects").then((d) => d.projects),
   get: (id, since) => request("GET", `/projects/${id}${since ? `?since=${encodeURIComponent(since)}` : ""}`),
   create: (filename, size, name) => request("POST", "/projects", { body: { filename, size, ...(name ? { name } : {}) } }),

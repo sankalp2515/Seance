@@ -125,6 +125,7 @@ describe("platform infra (CDK)", () => {
 
   it("guest access: a public POST /guest route, and only the Api may create users, in this pool only", () => {
     dev.hasResourceProperties("AWS::ApiGatewayV2::Route", { RouteKey: "POST /guest" });
+    dev.hasResourceProperties("AWS::ApiGatewayV2::Route", { RouteKey: "GET /me" });
     const policies = Object.entries(dev.findResources("AWS::IAM::Policy")).filter(([, p]) => JSON.stringify(p).includes("cognito-idp:AdminCreateUser"));
     expect(policies).toHaveLength(1);
     expect(policies[0]![0]).toMatch(/^Api/);
