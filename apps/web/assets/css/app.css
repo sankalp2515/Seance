@@ -24,6 +24,11 @@
 @keyframes shimmer { to { background-position: -200% 0; } }
 .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 100%; background: var(--proof); border-radius: inherit; transform: scaleX(var(--p, 0)); transform-origin: left center; transition: transform 240ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; background: var(--raised); }
+  .bar i { transition: none; }
+}
+
 .window .bar { background: var(--win-line); }
 
 /* auth */

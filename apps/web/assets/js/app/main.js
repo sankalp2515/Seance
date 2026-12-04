@@ -79,6 +79,9 @@ function viewSignIn() {
   let guestError = null;
   try { guestError = sessionStorage.getItem("seance-guest-error"); sessionStorage.removeItem("seance-guest-error"); } catch { /* none */ }
   if (guestError) formError(form, guestError);
+  let known = "";
+  try { known = sessionStorage.getItem("seance-email") || ""; sessionStorage.removeItem("seance-email"); } catch { /* none */ }
+  if (known) form.email.value = known;
   view.querySelector("[data-guest]").addEventListener("click", async (e) => {
     e.currentTarget.disabled = true;
     try { await auth.startGuest(); afterSignIn(); }
@@ -121,7 +124,7 @@ function viewSignUp() {
     try {
       await auth.signUp(email, password);
       if (auth.isGuest()) auth.signOut();
-      try { sessionStorage.setItem("seance-email", email); sessionStorage.setItem("seance-pw", password); } catch { /* none */ }
+      try { sessionStorage.setItem("seance-email", email); } catch { /* none */ }
       go("#/confirm");
     } catch (err) { busy(btn, false, "Create account"); formError(form, err.message); }
   });
@@ -154,8 +157,8 @@ function viewConfirm() {
     const btn = form.querySelector("button[type=submit]"); busy(btn, true, "Confirming…"); formError(form, "");
     try {
       await auth.confirm(who(), code);
-      let pw = null; try { pw = sessionStorage.getItem("seance-pw"); sessionStorage.removeItem("seance-pw"); } catch { /* none */ }
-      if (pw) { await auth.signIn(who(), pw); afterSignIn(); } else go("#/signin");
+      try { sessionStorage.setItem("seance-email", who()); } catch { /* none */ }
+      go("#/signin");
     } catch (err) { busy(btn, false, "Confirm"); formError(form, err.message); }
   });
   focusMain();
@@ -336,8 +339,8 @@ async function viewProject(id, wanted) {
       }
       await render();
     }
-    const busyState = ["queued", "running"].includes(data.project.state);
-    if (alive && busyState) timer = setTimeout(() => refresh(false), 2500);
+    const busyState = ["queued", "running", "waiting"].includes(data.project.state);
+    if (alive && busyState) timer = setTimeout(() => refresh(false), 1500);
   }
 
   async function render() {
@@ -622,4 +625,10 @@ document.querySelectorAll("[data-mark]").forEach((a) => a.insertAdjacentHTML("af
 initChrome();
 renderAccount();
 addEventListener("hashchange", route);
+// "Try again" links point at the current hash, so the hash does not change: re-run the route by hand
+view.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-retry]")) return;
+  e.preventDefault();
+  route();
+});
 route();

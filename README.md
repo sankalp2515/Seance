@@ -23,6 +23,7 @@ The AI only drafts. Deterministic code decides: the recorded runs of the origina
 ## How Kiro is used
 
 - **Inside the product:** every export is a Kiro workspace: `.kiro/specs/<macro>/requirements.md` (the recovered rules), `.kiro/steering/seance-contract.md`, `.kiro/hooks/seance-contract.json` (PostFileSave check + a Stop hook before the agent finishes) and `.kiro/settings/mcp.json` registering the `seance-mcp` server.
+- **As a Kiro Power:** [`kiro-power/`](kiro-power) packages the same MCP server with an overview, steering and a `change-a-proven-port` skill. In Kiro: Powers → Add Custom Power → Import power from GitHub, with this repository's URL and the `kiro-power` folder. It activates when you mention a VBA macro, an Excel port or the contract.
 - **To build it:** seven specs in [`.kiro/specs`](.kiro/specs) (requirements, design, tasks), six steering files, project hooks (engine proofs on save, contract check on save, spec citation guard, traceability on stop, a secrets guard) and three custom agents in [`.kiro/agents`](.kiro/agents).
 
 ## Architecture
