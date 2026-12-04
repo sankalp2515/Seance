@@ -156,3 +156,6 @@ textarea.input { padding: 12px 14px; min-height: 96px; resize: vertical; }
 .avatar { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent, #fff); font: 600 15px/1 var(--font-ui); text-decoration: none; flex: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line-strong); transition: box-shadow var(--t-base, 160ms) ease; }
 .avatar:hover, .avatar:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 .avatar.big { width: 64px; height: 64px; font-size: 26px; }
+
+/* inside dark windows (code panes) the light match background made the label unreadable */
+.window .chip.ok { background: rgba(198, 243, 107, 0.14); color: var(--proof); }
