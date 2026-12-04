@@ -243,3 +243,6 @@ canvas.stream { position: absolute; inset: 0; z-index: -1; width: 100%; height: 
 .offer-price { font-size: 14px; color: var(--muted); }
 @media (max-width: 900px) { .offer { bottom: 20px; max-width: calc(100% - 2 * var(--gutter-x)); padding-left: 14px; gap: 10px; } .offer-price { font-size: 13px; } }
 @media (max-width: 340px) { .offer-price { display: none; } .offer { padding-left: 6px; } }
+
+/* hero buttons sit over the wordmark: a solid fill so letters never show through */
+.hero .btn-secondary { background: var(--surface); }

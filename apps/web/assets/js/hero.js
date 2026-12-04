@@ -52,15 +52,39 @@ export function initHero() {
   }
 
   // ---------- wordmark, edge to edge at exactly the content width ----------
+  // ...but never touching the buttons: on wide, short screens it would grow up into them.
+  // First it shrinks (to 80% at most), then the hero grows to keep a clear gap.
   const word = hero.querySelector(".wordmark");
   const stage = hero.querySelector(".stage");
+  const actions = hero.querySelector(".actions");
+  const GAP = 32;
+  const measure = document.createElement("canvas").getContext("2d");
+  const capTop = () => {
+    const cs = getComputedStyle(word);
+    measure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = measure.measureText(word.textContent);
+    const range = document.createRange(); range.selectNodeContents(word);
+    return { top: range.getBoundingClientRect().top + (m.fontBoundingBoxAscent - m.actualBoundingBoxAscent), cap: m.actualBoundingBoxAscent };
+  };
   const fitWord = () => {
+    hero.style.minHeight = "";
     const pad = parseFloat(getComputedStyle(stage).paddingLeft) || 24;
     const target = Math.min(hero.clientWidth, 1360) - pad * 2;
     word.style.fontSize = "100px";
     const range = document.createRange(); range.selectNodeContents(word);
     const w = range.getBoundingClientRect().width;
-    if (w > 0) word.style.fontSize = `${(100 * target / w).toFixed(1)}px`;
+    if (!(w > 0)) return;
+    const full = (100 * target) / w;
+    word.style.fontSize = `${full.toFixed(1)}px`;
+    if (!actions || innerWidth <= 900) return; // phones stack the dial over the word by design
+    let { top, cap } = capTop();
+    const overlap = actions.getBoundingClientRect().bottom + GAP - top;
+    if (overlap <= 0 || !(cap > 0)) return;
+    const k = Math.max(0.8, 1 - overlap / cap);
+    word.style.fontSize = `${(full * k).toFixed(1)}px`;
+    ({ top } = capTop());
+    const still = actions.getBoundingClientRect().bottom + GAP - top;
+    if (still > 0) hero.style.minHeight = `${Math.ceil(hero.offsetHeight + still)}px`;
   };
   addEventListener("resize", fitWord);
 
