@@ -46,16 +46,8 @@ Now teams are handing these macros to AI to rewrite. The rewrite is fast and con
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/step-1.jpg" alt="Step 1: upload the workbook"></td>
-    <td width="50%"><img src="docs/images/step-2.jpg" alt="Step 2: the real macro runs 1,000 times"></td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/step-3.jpg" alt="Step 3: every rule cited to its lines"></td>
-    <td><img src="docs/images/step-4.jpg" alt="Steps 4 and 5: 1,000 / 1,000 answers match"></td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/step-5.jpg" alt="Proof report your auditor can sign"></td>
-    <td><img src="docs/images/step-6.jpg" alt="Step 6: every export is a Kiro workspace"></td>
+    <td width="50%"><img src="docs/images/step-4.jpg" alt="The AI port matches 1,000 / 1,000 answers of the original"></td>
+    <td width="50%"><img src="docs/images/step-5.jpg" alt="A proof report your auditor can sign"></td>
   </tr>
 </table>
 
@@ -65,12 +57,7 @@ Now teams are handing these macros to AI to rewrite. The rewrite is fast and con
 
 Kiro is part of what users get, not only how we built it.
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/step-7.jpg" alt="Kiro's agent refused to call the change done"></td>
-    <td width="50%"><img src="docs/images/step-8.jpg" alt="Specs first; Kiro CLI did real work"></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/images/step-7.jpg" alt="Kiro's agent found 153 broken orders and refused to call the change done" width="70%"></p>
 
 **A real Kiro run on an exported sample.** We asked the agent to raise a discount cap:
 
