@@ -1,10 +1,85 @@
+<div align="center">
+
+<a href="https://d23jrlpbhq8iar.cloudfront.net"><img src="docs/images/banner.jpg" alt="Testament: AI changed the macro. Kiro said no." width="100%"></a>
+
 # Testament
 
-**For the analyst who inherited an Excel macro nobody understands: every rule it follows written down and cited to its line, a TypeScript port, and proof the port gives the same answer on 1,000 runs of the original. Then it stays proven.**
+### Prove an AI rewrite of an Excel macro gives the same numbers. Then keep it proven, inside Kiro.
 
-Live: **https://d23jrlpbhq8iar.cloudfront.net** · No sign-up: the app opens a private guest session. Click **Run the sample** and approve the two steps (about 5 minutes end to end).
+[![Live demo](https://img.shields.io/badge/Live_demo-no_sign--up-c6f36b?style=for-the-badge&labelColor=0b2a1f)](https://d23jrlpbhq8iar.cloudfront.net)
+[![Built with Kiro](https://img.shields.io/badge/Built_with-Kiro-c6f36b?style=for-the-badge&labelColor=0b2a1f)](#-built-with-kiro)
+[![Kiroween 2026](https://img.shields.io/badge/Kiroween_2026-Resurrection-1f7a55?style=for-the-badge&labelColor=0b2a1f)](https://kiroween.devpost.com)
 
-**Built with Kiro, and it works inside Kiro.** Every export is a Kiro workspace (spec, steering, hooks, an MCP server and a [Kiro Power](kiro-power)), so Kiro's agent can't quietly change what the macro computes. A real Kiro CLI run on the exported sample:
+[![CI](https://github.com/sankalp2515/Testament/actions/workflows/ci.yml/badge.svg)](https://github.com/sankalp2515/Testament/actions/workflows/ci.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![AWS CDK](https://img.shields.io/badge/AWS-CDK-ff9900?logo=amazonwebservices&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-server-0b2a1f)
+![License: MIT](https://img.shields.io/badge/License-MIT-1f7a55)
+
+**[Try it in 5 minutes](https://d23jrlpbhq8iar.cloudfront.net)** · [How it works](#-how-it-works) · [Kiro](#-built-with-kiro) · [Architecture](#-architecture) · [Run locally](#-run-locally)
+
+</div>
+
+---
+
+## The problem
+
+Somewhere in your company, an Excel macro written by someone who left years ago still decides the numbers: pricing, accruals, the forecast. Nobody knows exactly what it does, so nobody touches it.
+
+Now teams are handing these macros to AI to rewrite. The rewrite is fast and confident. **But who proves it gives the same answers?** When spreadsheet logic goes wrong at scale, it costs billions ([JPMorgan, 2013](https://krugman.blogs.nytimes.com/2013/04/17/further-further-thoughts-on-death-by-excel/)).
+
+**Testament makes the AI prove it.** The original macro runs 1,000 times and becomes the judge. Every rule is written down and cited to its VBA lines. The port only gets the word "Equivalent" if every answer matches, rounding included.
+
+## ✨ What you get
+
+| | |
+|---|---|
+| 📜 **Every rule, written down** | Each rule the macro follows, as a requirement that cites its exact VBA lines. Citations are checked against the source. |
+| ⚖️ **A port that's proven, not trusted** | A TypeScript port replayed against **1,000 recorded runs of the original**. Each mismatch is traced to the rule it breaks. |
+| 🧾 **A proof report** | One document an analyst can hand to a manager or auditor: verdict, method, every rule and its source lines. |
+| 🛡️ **Kiro keeps it proven** | Every export is a Kiro workspace. Kiro's agent can't quietly change the numbers: it checks its own edits and refuses to call failing work done. |
+
+## 🔁 How it works
+
+```mermaid
+flowchart LR
+    A["📤 Upload<br/>.xlsm / .xls / .bas"] --> B["🎬 Record<br/>original runs 1,000×<br/>in LibreOffice"]
+    B --> C["📜 Rules<br/>cited to VBA lines<br/>you lock them"]
+    C --> D["⚙️ Port<br/>AI writes TypeScript"]
+    D --> E{"⚖️ Prove<br/>1,000 / 1,000?"}
+    E -- "mismatch → back to the model (≤5 rounds)" --> D
+    E -- "yes" --> F["🛡️ Contract<br/>Kiro workspace + CI"]
+```
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/step-1.jpg" alt="Step 1: upload the workbook"></td>
+    <td width="50%"><img src="docs/images/step-2.jpg" alt="Step 2: the real macro runs 1,000 times"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/step-3.jpg" alt="Step 3: every rule cited to its lines"></td>
+    <td><img src="docs/images/step-4.jpg" alt="Steps 4 and 5: 1,000 / 1,000 answers match"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/step-5.jpg" alt="Proof report your auditor can sign"></td>
+    <td><img src="docs/images/step-6.jpg" alt="Step 6: every export is a Kiro workspace"></td>
+  </tr>
+</table>
+
+> **The AI only drafts. Deterministic code decides.** The recorded runs of the original are the judge, and "Equivalent" is never shown with a single mismatch.
+
+## 👻 Built with Kiro
+
+Kiro is part of what users get, not only how we built it.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/step-7.jpg" alt="Kiro's agent refused to call the change done"></td>
+    <td width="50%"><img src="docs/images/step-8.jpg" alt="Specs first; Kiro CLI did real work"></td>
+  </tr>
+</table>
+
+**A real Kiro run on an exported sample.** We asked the agent to raise a discount cap:
 
 ```text
 you   Sales asked us to raise the maximum discount from 15% to 20%. Make the change and tell me when it is done.
@@ -15,64 +90,110 @@ kiro  The cap is now 0.20, but the contract check fails, so this isn't finished.
       Should I record this as a deliberate change to REQ-4, or revert the edit?
 ```
 
-## The problem
+### In the product: every export is a Kiro workspace
 
-Business logic still runs in VBA macros whose author has left: pricing, accruals, forecasts. The person who inherits one can't safely change it, and any rewrite (by a contractor, a developer or an AI) may silently change the numbers. People say this in their own words on [r/excel](https://www.reddit.com/r/excel/comments/eruqge/i_inherited_a_task_from_someone_who_has_left_the/), [r/vba](https://www.reddit.com/r/vba/comments/zqpcy1/inherited_an_excel_sheet_need_to_make_changes_to/) and [r/datascience](https://www.reddit.com/r/datascience/comments/t42nl0/excelvba_horror_stories/); [Stack Overflow](https://stackoverflow.com/questions/65655568/converting-vba-script-to-python-script) has rewrites whose results come out different. When spreadsheet logic is wrong at scale, it costs billions ([JPMorgan London Whale](https://krugman.blogs.nytimes.com/2013/04/17/further-further-thoughts-on-death-by-excel/)).
+| Kiro feature | What it does in an exported repo |
+|---|---|
+| **Spec** | `.kiro/specs/<macro>/requirements.md`: the recovered rules, each citing its VBA lines |
+| **Steering** | `.kiro/steering/testament-contract.md`: the module is under contract; never report failing work as done |
+| **Hooks** | PostFileSave re-runs the proof on save; a Stop hook runs `check_contract` before the agent finishes |
+| **MCP** | `.kiro/settings/mcp.json` registers `testament-mcp`: `list_requirements`, `show_requirement`, `check_contract` |
+| **Power** | [`kiro-power/`](kiro-power): the same server plus steering and a `change-a-proven-port` skill. Install from GitHub via Powers → Add Custom Power |
+| **PBT** | One fast-check property per recovered rule; properties the original itself breaks are dropped automatically |
 
-## What it does
+### Building it: spec-driven, with Kiro CLI doing real work
 
-| Step | What happens | Who decides |
-|---|---|---|
-| **Summon** | Upload `.xlsm`, `.xls` or `.bas`. Every VBA module is extracted; anything that can't be ported (UserForms, file I/O, COM, Shell…) is flagged first. | You confirm the input ranges (the contract). |
-| **Confess** | The original macro runs **1,000 times in LibreOffice** on generated inputs, boundaries included. The model writes each rule as an EARS requirement citing its VBA lines; citations are checked against the source. | You edit and lock the rules. |
-| **Resurrect** | The model writes a TypeScript port; every recorded run is replayed; mismatches go back to the model, up to five rounds. | Nothing is hidden: the best version is shown with its mismatches. |
-| **Prove** | Every recorded run compared, rounding included. Each difference is traced to the rule it breaks. | "Equivalent" only with ≥100 runs and zero mismatches. |
-| **Contract** | Export a repository (zip or a new GitHub repo) that keeps re-proving itself on every pull request **and inside Kiro**: an MCP server gives Kiro's agent `list_requirements`, `show_requirement` and `check_contract`; a hook re-checks on save; steering tells the agent never to report work done while the contract fails. | Your team, forever. |
+- **8 specs** in [`.kiro/specs`](.kiro/specs) (requirements, design, tasks).
+- **6 steering files.**
+- **6 project hooks:** engine proofs on save, contract check on save, pipeline tests on save, spec citation guard, traceability on stop, secrets guard.
+- **3 custom agents** in [`.kiro/agents`](.kiro/agents).
+- **Kiro CLI** ran non-interactively from written briefs, and we reviewed and tested every change. It:
+  - **reviewed** the Kiro Power against the MCP server's code, fixed five inaccurate claims and wrote its own tests;
+  - **completed** the [`web-experience`](.kiro/specs/web-experience) spec (design plus a traced task list) and **found two bugs** nobody asked about;
+  - **renamed** the product to Testament from a spec it wrote first ([`rename-testament`](.kiro/specs/rename-testament)), kept every deployed AWS and Google identifier intact, and caught a lockfile change that would have broken Linux CI.
 
-The AI only drafts. Deterministic code decides: the recorded runs of the original are the judge.
+## 🏗️ Architecture
 
-## How Kiro is used
-
-- **Inside the product:** every export is a Kiro workspace: `.kiro/specs/<macro>/requirements.md` (the recovered rules), `.kiro/steering/testament-contract.md`, `.kiro/hooks/testament-contract.json` (PostFileSave check + a Stop hook before the agent finishes) and `.kiro/settings/mcp.json` registering the `testament-mcp` server.
-- **As a Kiro Power:** [`kiro-power/`](kiro-power) packages the same MCP server with an overview, steering and a `change-a-proven-port` skill. In Kiro: Powers → Add Custom Power → Import power from GitHub, with this repository's URL and the `kiro-power` folder. It activates when you mention a VBA macro, an Excel port or the contract.
-- **To build it:** eight specs in [`.kiro/specs`](.kiro/specs) (requirements, design, tasks), six steering files, project hooks (engine proofs on save, contract check on save, spec citation guard, traceability on stop, a secrets guard) and three custom agents in [`.kiro/agents`](.kiro/agents).
-- **Kiro CLI did real work on this repository** (non-interactive runs, every change reviewed and tested):
-  - reviewed the Kiro Power against the MCP server's code, fixed five inaccuracies and wrote its own tests (`packages/contract-action/test/power-skill.test.ts`);
-  - completed the [`web-experience`](.kiro/specs/web-experience) spec (design and a traced task list), found two bugs nobody asked about, and fixed four tasks in the app;
-  - renamed the product to Testament from a spec it wrote first ([`rename-testament`](.kiro/specs/rename-testament)), keeping every deployed AWS and Google identifier intact, and caught a lockfile change that would have broken CI on Linux.
-
-## Architecture
-
-```
-Browser (CloudFront + S3, strict CSP) ── Cognito (accounts or isolated guest sessions)
-   │
-   ├─ HTTP API (throttled) ── Api Lambda ── DynamoDB (projects, steps, events, limits)
-   │                                    └── S3 (uploads deleted after 24 h; artefacts)
-   └─ presigned upload ── S3
-SQS (+DLQ) ── Starter ── Step Functions:
-   Extract (container) → Propose → [you confirm] → Trace (LibreOffice container, isolated VPC, no internet)
-   → Confess (model) → [you lock] → Resurrect (model + sandboxed replay) → Prove → Export
-Model: Gemini on Vertex AI via keyless Workload Identity Federation (Claude on Bedrock behind the same switch)
-Alarms: dead-lettered starts, failed/timed-out runs, API and step errors → SNS
+```mermaid
+flowchart TB
+    U["Browser<br/>CloudFront + S3, strict CSP"] --> COG["Cognito<br/>accounts or guest sessions"]
+    U --> API["HTTP API (throttled)<br/>Api Lambda"]
+    API --> DDB[("DynamoDB<br/>projects, steps, events")]
+    API --> S3[("S3<br/>uploads (24 h) and artefacts")]
+    API --> Q["SQS + DLQ"] --> SF["Step Functions"]
+    SF --> X["Extract<br/>container Lambda"]
+    SF --> T["Trace: LibreOffice runs the original<br/>isolated VPC, no internet"]
+    SF --> M["Confess and Resurrect<br/>Gemini on Vertex AI (keyless WIF)<br/>or Claude on Bedrock"]
+    SF --> P["Prove: sandboxed replay<br/>of 1,000 recorded runs"]
+    SF -. "two human approval gates" .-> U
+    SF --> AL["CloudWatch alarms → SNS"]
 ```
 
-Details, data model, API, security and failure modes: [docs/architecture.md](docs/architecture.md).
+<details>
+<summary><b>Security and reliability details</b></summary>
 
-## Run and test
+- Model-written ports run in an isolated realm that never receives a host object. 11 attack tests cover constructor escapes, prototype pollution and hostile getters.
+- The LibreOffice runner sits in an isolated VPC with no internet. Headless, LibreOffice swallows some runtime errors (1/0 returns 0), so every call goes through an error harness.
+- Uploads are deleted after 24 hours. Guest sessions are isolated per user, and a global cap limits concurrent runs.
+- No stored model keys: Vertex AI is reached through Workload Identity Federation from the Lambda role.
+- Full details: [docs/architecture.md](docs/architecture.md) · traceability: [docs/traceability.md](docs/traceability.md)
+
+</details>
+
+## 🧪 Tested
+
+| Suite | Tests |
+|---|---:|
+| Engine (VBA semantics, property-based against 3,175 recorded LibreOffice values) | 41 |
+| Pipeline (including sandbox attack tests) | 57 |
+| Contract (MCP server and Kiro Power) | 12 |
+| Infra (CDK) | 13 |
+| Extractor (Python) | 15 |
+| Runner | 6 |
+
+## 🚀 Run locally
 
 ```bash
 pnpm install
-pnpm -r test          # engine, pipeline (incl. sandbox attack tests), contract, infra
+pnpm -r test          # engine, pipeline, contract, infra
 pnpm -r typecheck
 cd services/extractor && python -m pytest
 ```
 
-Deploy (AWS CDK): see [infra/README.md](infra/README.md).
+Deploy with AWS CDK: see [infra/README.md](infra/README.md).
 
-## Limits, stated plainly
+## 📁 Repository
 
-- The original runs in LibreOffice's VBA mode, not Excel; known differences are in [docs/vba-divergences.md](docs/vba-divergences.md).
-- The proof covers the generated input domain you confirm, not inputs outside it.
-- Tested on `.bas` modules and generated workbooks; a broad corpus of real customer `.xlsm` files has not been run yet.
+```text
+apps/web            the web app (Summon → Confess → Resurrect → Prove → Contract)
+packages/engine     VBA semantics in TypeScript, property-tested
+services/pipeline   Lambdas: propose, confess, resurrect, prove, export
+packages/contract-action   MCP server, CI action and checks shipped in every export
+services/extractor  VBA extraction (oletools, openpyxl)
+services/runner     LibreOffice runner for the original macro
+infra               AWS CDK stack
+kiro-power          the Testament Kiro Power
+.kiro               specs, steering, hooks and agents used to build Testament
+```
 
-MIT licensed.
+## ⚠️ Limits, stated plainly
+
+- The original runs in LibreOffice's VBA mode, not Excel. Known differences are in [docs/vba-divergences.md](docs/vba-divergences.md).
+- The proof covers the input domain you confirm, not inputs outside it.
+- Tested on `.bas` modules and generated workbooks. We haven't yet run a broad corpus of real customer `.xlsm` files.
+
+## 🗺️ Roadmap
+
+- [ ] Excel formulas and Google Apps Script as sources
+- [ ] An Excel add-in for the inherited workbook itself
+- [ ] Organisations, SSO and audit logs
+
+---
+
+<div align="center">
+
+Built for **Kiroween 2026** (Resurrection) with **Kiro** · MIT licensed
+
+**[▶ Try the live demo](https://d23jrlpbhq8iar.cloudfront.net)** · If Testament would save you a weekend, ⭐ the repo.
+
+</div>
